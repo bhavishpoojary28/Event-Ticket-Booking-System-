@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+.pdf-tools/
+.env
+.env.*
+!.env.example
+*.bundle
