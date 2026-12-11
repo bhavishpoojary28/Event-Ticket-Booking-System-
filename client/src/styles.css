@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #25211c;
+  background: #f5efe4;
+  --ink: #25211c;
+  --accent: #a73220;
+}
+
+body { margin: 0; }
+.masthead {
+  width: min(1200px, 92vw);
+  margin-inline: auto;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--ink);
+}
+.wordmark {
+  font-weight: 900;
+  font-size: 2rem;
+  letter-spacing: -.085em;
+  text-decoration: none;
+  color: var(--ink);
+}
+.wordmark span, h1 span { color: var(--accent); }
+.admission-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  width: min(1040px, 92vw);
+  margin: clamp(2rem, 8vw, 7rem) auto;
+  border: 1px solid var(--ink);
+}
+.admission-heading { padding: clamp(1.5rem, 5vw, 5rem); }
+.section-label {
+  font: 700 .75rem/1.5 "Courier New", monospace;
+  text-transform: uppercase;
+  letter-spacing: .095em;
+  margin-bottom: 1.25rem;
+}
+h1 {
+  max-width: 8ch;
+  font-size: clamp(3rem, 7.6vw, 7rem);
+  line-height: .88;
+  font-weight: 900;
+  letter-spacing: -.085em;
+}
+.form-panel {
+  background: #fffaf1;
+  border-left: 1px dashed var(--ink);
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+}
+label { display: grid; gap: .4rem; font-weight: 700; }
+input { border: 1px solid #766c60; background: white; padding: .7rem; min-width: 0; }
+.hint { font-size: .875rem; margin-top: -.65rem; }
+.error { color: var(--accent); }
+.primary { background: var(--accent); color: white; padding: .9rem 1.25rem; font-weight: 700; }
+.primary:disabled { opacity: .7; cursor: wait; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.skip-link { position: absolute; top: .5rem; left: .5rem; background: white; padding: .6rem; }
+.skip-link:not(:focus) { transform: translateY(-200%); }
+@media (max-width: 690px) {
+  .admission-grid { grid-template-columns: 1fr; }
+  .form-panel { border-left: 0; border-top: 1px dashed var(--ink); }
+}
