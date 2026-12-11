@@ -17,3 +17,8 @@
 - PASS — Invalid registration email yields HTTP 400 and INVALID_REGISTRATION.
   The red test received HTTP 404, the green test passed, and the test passed after moving the route into an auth router.
 - PASS — The initial Red and Green commits are distinct and both include the required AI trailer.
+
+- PASS — Quantity validator rejects non-positive, fractional, unsafe and non-numeric inputs.
+  Endpoint integration and seat availability are still NOT VERIFIED.
+- PASS — Malformed JSON and unknown paths return a safe structured error. Helmet adds nosniff and Express identification is disabled.
+- PASS — Doorline registration UI compiles and builds. Browser behavior and database integration are still NOT VERIFIED.
