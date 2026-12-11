@@ -11,3 +11,9 @@
 | Responsive React/Tailwind SPA and accessible ticket reveal | Browser checks | NOT VERIFIED |
 | Red–Green–Refactor commits and AI trailers with two empty lines | Git history inspection | NOT VERIFIED |
 | README, screenshots, test report, original AI histories and Git bundle | Submission audit | NOT VERIFIED |
+
+## Verified slices
+
+- PASS — Invalid registration email yields HTTP 400 and INVALID_REGISTRATION.
+  The red test received HTTP 404, the green test passed, and the test passed after moving the route into an auth router.
+- PASS — The initial Red and Green commits are distinct and both include the required AI trailer.
