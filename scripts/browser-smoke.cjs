@@ -9,18 +9,37 @@ const { createApp } = require("../dist/server/app");
 const { Event } = require("../dist/server/event");
 
 
+const photos = [
+  ["concert", "After Hours: Live Percussion"], ["exhibition", "A Room for Light"],
+  ["conference", "Signals & Systems"], ["comedy", "The Late Set"], ["culture", "The Long Interval"],
+  ["sports", "Floodlit Derby"], ["workshop", "Sunday Printroom"], ["default", "Neighbourhood Open House"],
+];
+
+function eventCard(page, title) {
+  return page.locator(".event-card").filter({ has: page.getByRole("heading", { name: title, exact: true }) });
+}
+
+async function verifyEventPhoto(page, category, title) {
+  const card = eventCard(page, title);
+  await card.getByRole("heading").scrollIntoViewIfNeeded();
+  const photo = card.locator(`img[src="/event-photos/${category}.webp"]`);
+  await photo.waitFor({ timeout: 5000 });
+  assert.equal(await photo.evaluate(async image => {
+    await image.decode();
+    return image.naturalWidth > 0;
+  }), true);
+}
+
 async function verifyDiscoveryPhotos(page) {
-  for (const [category, title] of [
-    ["concert", "After Hours: Live Percussion"], ["exhibition", "A Room for Light"],
-    ["conference", "Signals & Systems"], ["comedy", "The Late Set"], ["culture", "The Long Interval"],
-  ]) {
-    await page.getByRole("heading", { name: title, exact: true }).scrollIntoViewIfNeeded();
-    await page.waitForFunction(category => {
-      const image = document.querySelector(`img[src="/event-photos/${category}.webp"]`);
-      return image?.complete && image.naturalWidth > 0;
-    }, category);
-  }
+  for (const [category, title] of photos) await verifyEventPhoto(page, category, title);
   await page.evaluate(() => scrollTo(0, 0));
+}
+
+async function filterAndVerifyPhoto(page, category, title) {
+  await page.getByRole("textbox", { name: "Search" }).fill(title);
+  await page.getByRole("button", { name: "Apply filters" }).click();
+  await eventCard(page, "Neighbourhood Open House").waitFor({ state: "hidden" });
+  await verifyEventPhoto(page, category, title);
 }
 
 async function main() {
@@ -36,6 +55,9 @@ async function main() {
       { code: "TECH-09", name: "Signals & Systems", venue: "Assembly House, Bengaluru", category: "Technology conference", startsAt: new Date(Date.now() + 8 * 86400000), priceMinor: 160000, availableSeats: 45 },
       { code: "COMEDY-03", name: "The Late Set", venue: "Velvet Room, Bengaluru", category: "Comedy", startsAt: new Date(Date.now() + 9 * 86400000), priceMinor: 70000, availableSeats: 12, imageUrl: "https://images.example.test/broken.webp" },
       { code: "SCRIPT-08", name: "The Long Interval", venue: "Main Stage, Bengaluru", category: "Theatre", startsAt: new Date(Date.now() + 10 * 86400000), priceMinor: 80000, availableSeats: 0 },
+      { code: "DERBY-02", name: "Floodlit Derby", venue: "Riverside Arena, Bengaluru", category: "Sports", startsAt: new Date(Date.now() + 11 * 86400000), priceMinor: 65000, availableSeats: 2 },
+      { code: "PRINT-08", name: "Sunday Printroom", venue: "Paper Mill Studio, Bengaluru", category: "Workshop", startsAt: new Date(Date.now() + 12 * 86400000), priceMinor: 95000, availableSeats: 8 },
+      { code: "OPEN-06", name: "Neighbourhood Open House", venue: "Courtyard, Bengaluru", category: "Open house", startsAt: new Date(Date.now() + 13 * 86400000), priceMinor: 25000, availableSeats: 6, imageUrl: "https://images.example.test/broken.webp" },
     ]);
     execFileSync(process.execPath, [resolve("dist/server/seed-admin.js")], {
       env: {
@@ -79,14 +101,13 @@ async function main() {
     const discovery = desktop.getByRole("heading", { name: "Upcoming events." });
     await discovery.waitFor();
     await desktop.getByText("A Room for Light").waitFor();
-    assert.equal(await desktop.getByRole("button", { name: "Book", exact: true }).last().isDisabled(), true);
+    assert.equal(await eventCard(desktop, "The Long Interval").getByRole("button", { name: "Book" }).isDisabled(), true);
     await verifyDiscoveryPhotos(desktop);
     await desktop.screenshot({ path: "docs/screenshots/discovery.png", fullPage: true, animations: "disabled" });
 
-    await desktop.getByRole("textbox", { name: "Search" }).fill("Foundry");
-    await desktop.getByRole("button", { name: "Apply filters" }).click();
-    await desktop.getByText("After Hours: Live Percussion").waitFor();
-    await desktop.getByText("A Room for Light").waitFor({ state: "hidden" });
+    await desktop.reload();
+    await verifyDiscoveryPhotos(desktop);
+    await filterAndVerifyPhoto(desktop, "sports", "Floodlit Derby");
     await desktop.getByRole("button", { name: "Book", exact: true }).click();
     await desktop.getByLabel("Tickets").fill("2");
     await desktop.getByRole("button", { name: "Confirm booking" }).click();
@@ -94,6 +115,7 @@ async function main() {
     await desktop.getByText("2 tickets", { exact: true }).waitFor();
     await desktop.screenshot({ path: "docs/screenshots/confirmation.png", fullPage: true, animations: "disabled" });
     await desktop.getByRole("button", { name: "Close" }).click();
+    await verifyEventPhoto(desktop, "sports", "Floodlit Derby");
     await desktop.getByRole("button", { name: "Reset", exact: true }).click();
     await desktop.getByText("A Room for Light").waitFor();
     await desktop.getByRole("link", { name: "My bookings" }).click();
@@ -110,6 +132,7 @@ async function main() {
     await desktop.getByRole("link", { name: "Events", exact: true }).focus();
     await desktop.keyboard.press("Enter");
     await discovery.waitFor();
+    await verifyDiscoveryPhotos(desktop);
     await desktop.getByRole("button", { name: "Sign out" }).click();
     await desktop.waitForURL("**/login");
 
@@ -137,12 +160,22 @@ async function main() {
     await adminDesktop.getByRole("row").filter({ hasText: "A Room for Light" }).waitFor();
     await adminDesktop.screenshot({ path: "docs/screenshots/admin.png", fullPage: true, animations: "disabled" });
 
-    await mobile.getByRole("button", { name: "Book", exact: true }).first().click();
+    await mobile.reload();
+    await verifyDiscoveryPhotos(mobile);
+    await filterAndVerifyPhoto(mobile, "workshop", "Sunday Printroom");
+    await eventCard(mobile, "Sunday Printroom").getByRole("button", { name: "Book" }).click();
     await mobile.getByRole("button", { name: "Confirm booking" }).click();
     await mobile.getByRole("heading", { name: "Booking confirmed" }).waitFor();
     assert.equal(await mobile.locator(".ticket-reveal").evaluate(element => getComputedStyle(element).animationName), "none");
     await mobile.screenshot({ path: "docs/screenshots/mobile-confirmation.png", animations: "disabled" });
     await mobile.getByRole("button", { name: "Close" }).click();
+    await verifyEventPhoto(mobile, "workshop", "Sunday Printroom");
+    await mobile.getByRole("link", { name: "My bookings" }).click();
+    await mobile.getByRole("button", { name: "Cancel booking" }).click();
+    await mobile.getByRole("button", { name: "Confirm cancellation" }).click();
+    await mobile.getByText("Cancelled", { exact: true }).waitFor();
+    await mobile.getByRole("link", { name: "Events", exact: true }).click();
+    await verifyDiscoveryPhotos(mobile);
     await mobile.getByRole("link", { name: "Admin", exact: true }).click();
     await mobile.getByRole("heading", { name: "Manage events." }).waitFor();
     const row = mobile.getByRole("row").filter({ hasText: "A Room for Light" });
