@@ -12,7 +12,7 @@ export function presentEvent(event: EventDocument) {
     category: event.category,
     startsAt: event.startsAt.toISOString(),
     priceMinor: event.priceMinor,
+    imageUrl: event.imageUrl ?? null,
     availableSeats: event.availableSeats,
   };
 }
-

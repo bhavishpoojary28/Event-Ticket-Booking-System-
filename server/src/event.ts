@@ -8,6 +8,7 @@ const eventSchema = new Schema({
   startsAt: { type: Date, required: true },
   priceMinor: { type: Number, required: true },
   availableSeats: { type: Number, required: true },
+  imageUrl: { type: String, default: null },
   archivedAt: { type: Date, default: null },
 }, { timestamps: true });
 

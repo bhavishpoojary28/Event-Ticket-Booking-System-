@@ -17,6 +17,10 @@ const eventFields = z.object({
   category: z.string().trim().min(1).max(80),
   startsAt: z.iso.datetime({ offset: true }).transform(value => new Date(value)),
   priceMinor: z.number().int().min(0).max(100_000_000),
+  imageUrl: z.string().trim().max(2048).refine(value => {
+    const url = URL.parse(value);
+    return url?.protocol === "https:" && !url.username && !url.password;
+  }).nullable().optional(),
   availableSeats: z.number().int().min(0).max(MAX_EVENT_CAPACITY),
 });
 
