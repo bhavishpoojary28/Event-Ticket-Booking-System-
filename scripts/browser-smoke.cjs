@@ -9,6 +9,20 @@ const { createApp } = require("../dist/server/app");
 const { Event } = require("../dist/server/event");
 
 
+async function verifyDiscoveryPhotos(page) {
+  for (const [category, title] of [
+    ["concert", "After Hours: Live Percussion"], ["exhibition", "A Room for Light"],
+    ["conference", "Signals & Systems"], ["comedy", "The Late Set"], ["culture", "The Long Interval"],
+  ]) {
+    await page.getByRole("heading", { name: title, exact: true }).scrollIntoViewIfNeeded();
+    await page.waitForFunction(category => {
+      const image = document.querySelector(`img[src="/event-photos/${category}.webp"]`);
+      return image?.complete && image.naturalWidth > 0;
+    }, category);
+  }
+  await page.evaluate(() => scrollTo(0, 0));
+}
+
 async function main() {
   const replica = await MongoMemoryReplSet.create({
     binary: { version: "8.0.12", downloadDir: "node_modules/.cache/mongodb" }, replSet: { count: 1 },
@@ -19,6 +33,8 @@ async function main() {
     await Event.insertMany([
       { code: "LISTEN-24", name: "After Hours: Live Percussion", venue: "Foundry Hall, Bengaluru", category: "Concert", startsAt: new Date(Date.now() + 4 * 86400000), priceMinor: 120000, availableSeats: 24 },
       { code: "GALLERY-15", name: "A Room for Light", venue: "Fieldwork Gallery, Bengaluru", category: "Exhibition", startsAt: new Date(Date.now() + 7 * 86400000), priceMinor: 45000, availableSeats: 18 },
+      { code: "TECH-09", name: "Signals & Systems", venue: "Assembly House, Bengaluru", category: "Technology conference", startsAt: new Date(Date.now() + 8 * 86400000), priceMinor: 160000, availableSeats: 45 },
+      { code: "COMEDY-03", name: "The Late Set", venue: "Velvet Room, Bengaluru", category: "Comedy", startsAt: new Date(Date.now() + 9 * 86400000), priceMinor: 70000, availableSeats: 12, imageUrl: "https://images.example.test/broken.webp" },
       { code: "SCRIPT-08", name: "The Long Interval", venue: "Main Stage, Bengaluru", category: "Theatre", startsAt: new Date(Date.now() + 10 * 86400000), priceMinor: 80000, availableSeats: 0 },
     ]);
     execFileSync(process.execPath, [resolve("dist/server/seed-admin.js")], {
@@ -48,7 +64,9 @@ async function main() {
     const issues = [];
     desktop.on("pageerror", error => issues.push(error.message));
     desktop.on("console", message => { if (message.type() === "error") issues.push(message.text()); });
+    await desktop.route("https://images.example.test/**", route => route.fulfill({ contentType: "image/webp", body: "unreadable test image" }));
     await desktop.goto(url);
+    await desktop.screenshot({ path: "docs/screenshots/authentication.png", fullPage: true, animations: "disabled" });
     await desktop.getByRole("link", { name: "Create an account" }).click();
     await desktop.getByLabel("Full name").fill("Doorline Browser Customer");
     await desktop.getByLabel("Email address").fill("customer@example.test");
@@ -62,6 +80,7 @@ async function main() {
     await discovery.waitFor();
     await desktop.getByText("A Room for Light").waitFor();
     assert.equal(await desktop.getByRole("button", { name: "Book", exact: true }).last().isDisabled(), true);
+    await verifyDiscoveryPhotos(desktop);
     await desktop.screenshot({ path: "docs/screenshots/discovery.png", fullPage: true, animations: "disabled" });
 
     await desktop.getByRole("textbox", { name: "Search" }).fill("Foundry");
@@ -78,6 +97,8 @@ async function main() {
     await desktop.getByRole("button", { name: "Reset", exact: true }).click();
     await desktop.getByText("A Room for Light").waitFor();
     await desktop.getByRole("link", { name: "My bookings" }).click();
+    await desktop.getByRole("button", { name: "Cancel booking" }).waitFor();
+    await desktop.screenshot({ path: "docs/screenshots/booking-history.png", fullPage: true, animations: "disabled" });
     await desktop.getByRole("button", { name: "Cancel booking" }).click();
     await desktop.getByRole("button", { name: "Confirm cancellation" }).click();
     await desktop.getByText("Cancelled", { exact: true }).waitFor();
@@ -93,14 +114,35 @@ async function main() {
     await desktop.waitForURL("**/login");
 
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+    await mobile.route("https://images.example.test/**", route => route.fulfill({ contentType: "image/webp", body: "unreadable test image" }));
     await mobile.goto(url);
+    await mobile.screenshot({ path: "docs/screenshots/mobile-authentication.png", fullPage: true, animations: "disabled" });
     await mobile.getByLabel("Email address").fill("admin@example.test");
     await mobile.getByLabel("Password").fill("isolated-test-password");
     await mobile.getByRole("button", { name: "Sign in" }).click();
     await mobile.getByRole("heading", { name: "Upcoming events." }).waitFor();
     await mobile.getByText("A Room for Light").waitFor();
-    assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    assert.deepEqual(await mobile.evaluate(() => [...document.querySelectorAll("main, main *")].filter(element => {
+      const rect = element.getBoundingClientRect();
+      return rect.right > innerWidth + 1;
+    }).map(element => [element.tagName, element.className, Math.round(element.getBoundingClientRect().right)])), []);
+    await verifyDiscoveryPhotos(mobile);
     await mobile.screenshot({ path: "docs/screenshots/mobile.png", fullPage: true, animations: "disabled" });
+    const adminDesktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await adminDesktop.goto(url);
+    await adminDesktop.getByLabel("Email address").fill("admin@example.test");
+    await adminDesktop.getByLabel("Password").fill("isolated-test-password");
+    await adminDesktop.getByRole("button", { name: "Sign in" }).click();
+    await adminDesktop.getByRole("link", { name: "Admin", exact: true }).click();
+    await adminDesktop.getByRole("row").filter({ hasText: "A Room for Light" }).waitFor();
+    await adminDesktop.screenshot({ path: "docs/screenshots/admin.png", fullPage: true, animations: "disabled" });
+
+    await mobile.getByRole("button", { name: "Book", exact: true }).first().click();
+    await mobile.getByRole("button", { name: "Confirm booking" }).click();
+    await mobile.getByRole("heading", { name: "Booking confirmed" }).waitFor();
+    assert.equal(await mobile.locator(".ticket-reveal").evaluate(element => getComputedStyle(element).animationName), "none");
+    await mobile.screenshot({ path: "docs/screenshots/mobile-confirmation.png", animations: "disabled" });
+    await mobile.getByRole("button", { name: "Close" }).click();
     await mobile.getByRole("link", { name: "Admin", exact: true }).click();
     await mobile.getByRole("heading", { name: "Manage events." }).waitFor();
     const row = mobile.getByRole("row").filter({ hasText: "A Room for Light" });
@@ -114,17 +156,21 @@ async function main() {
     await mobile.getByLabel("Event code").fill("TEST-MAT");
     await mobile.getByLabel("Venue").fill("Test venue");
     await mobile.getByLabel("Category").fill("Theatre");
+    await mobile.getByLabel("Image URL (optional)").fill("https://images.example.test/test.webp");
     await mobile.getByLabel("Starts at (local time)").fill("2030-12-12T19:30");
     await mobile.getByLabel("Ticket price").fill("300");
     await mobile.getByLabel("Available seats").fill("10");
     await mobile.getByRole("button", { name: "Save", exact: true }).click();
     const sample = mobile.getByRole("row").filter({ hasText: "Test matinee" });
     await sample.waitFor();
+    assert.equal((await Event.findOne({ code: "TEST-MAT" })).imageUrl, "https://images.example.test/test.webp");
     await sample.getByRole("button", { name: "Edit", exact: true }).click();
     await mobile.getByLabel("Event name").fill("Test evening");
+    await mobile.getByLabel("Image URL (optional)").fill("");
     await mobile.getByRole("button", { name: "Save", exact: true }).click();
     const edited = mobile.getByRole("row").filter({ hasText: "Test evening" });
     await edited.waitFor();
+    assert.equal((await Event.findOne({ code: "TEST-MAT" })).imageUrl, null);
     await edited.getByRole("button", { name: "Delete", exact: true }).click();
     await mobile.getByRole("button", { name: "Confirm deletion" }).click();
     await edited.waitFor({ state: "detached" });
@@ -141,6 +187,3 @@ async function main() {
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });
-
-
-

@@ -12,11 +12,52 @@ export function Modal({ title, close, children, busy = false }: { title: string;
 
 function Ticket({ booking }: { booking: Booking }) {
   return <article className="ticket-reveal">
-    <div><p className="section-label">Doorline admission</p><h3>{booking.event?.name ?? "Event"}</h3>
+    <div className="ticket-face"><p className="section-label">Doorline admission</p><h3>{booking.event?.name ?? "Event"}</h3>
       <p>{booking.event && eventTime(booking.event.startsAt)}</p><p>{booking.event?.venue}</p></div>
     <div className="ticket-stub"><strong>{booking.tickets} {booking.tickets === 1 ? "ticket" : "tickets"}</strong>
-      <p>{money(booking.totalMinor)}</p><p className="ticket-code">{booking.id}</p></div>
+      <p>{money(booking.totalMinor)}</p><span className="ticket-stripe" aria-hidden="true" /><p className="ticket-code">{booking.id}</p></div>
   </article>;
+}
+
+const categoryPhotos: [RegExp, string][] = [
+  [/concert|music|percussion/i, "concert"],
+  [/tech|conference|summit/i, "conference"],
+  [/exhibition|gallery|art/i, "exhibition"],
+  [/comedy|stand.up/i, "comedy"],
+  [/culture|cultural|festival|dance|theatr/i, "culture"],
+];
+
+function EventPhoto({ event, eager }: { event: EventItem; eager: boolean }) {
+  const category = categoryPhotos.find(([pattern]) => pattern.test(event.category))?.[1];
+  const fallback = category ? `/event-photos/${category}.webp` : undefined;
+  const [failed, setFailed] = useState<string[]>([]);
+  const src = [event.imageUrl, fallback].find(candidate => candidate && !failed.includes(candidate));
+  return <div className="event-photo" aria-hidden="true">
+    {src && <img src={src} alt="" loading={eager ? "eager" : "lazy"} decoding="async"
+      referrerPolicy="no-referrer" onError={() => setFailed(current => [...current, src])} />}
+  </div>;
+}
+
+const cardDate = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const cardTime = new Intl.DateTimeFormat("en-IN", { timeStyle: "short" });
+
+function EventCard({ event, featured, book }: { event: EventItem; featured: boolean; book: () => void }) {
+  const date = new Date(event.startsAt);
+  return <li className="event-card">
+    <EventPhoto event={event} eager={featured} />
+    <div className="event-copy">
+      <div className="event-kicker"><span>{event.category}</span><time dateTime={event.startsAt}>
+        {cardDate.format(date)}
+      </time></div>
+      <h2>{event.name}</h2>
+      <p className="event-venue">{event.venue}</p>
+      <p className="event-date">{cardTime.format(date)}</p>
+      <div className="event-footer">
+        <div className="event-availability"><strong>{money(event.priceMinor)}</strong><span>{event.availableSeats ? `${event.availableSeats} seats left` : "Sold out"}</span></div>
+        <button className="primary" disabled={unavailable(event)} onClick={book}>Book</button>
+      </div>
+    </div>
+  </li>;
 }
 
 export function Discovery({ token }: { token: string }) {
@@ -63,12 +104,8 @@ export function Discovery({ token }: { token: string }) {
     </form>
     {loading ? <p role="status">Loading events…</p> : error ? <p role="alert">{error} <button onClick={() => setReload(value => value + 1)}>Retry</button></p> :
       events.length === 0 ? <p>No events match these filters.</p> : (
-        <ul className="event-list">{events.map(event => <li key={event.id}>
-          <div className="event-category">{event.category}</div>
-          <div><h2>{event.name}</h2><p>{eventTime(event.startsAt)} · {event.venue}</p></div>
-          <div className="event-availability"><strong>{money(event.priceMinor)}</strong><span>{event.availableSeats ? `${event.availableSeats} seats left` : "Sold out"}</span></div>
-          <button className="primary" disabled={unavailable(event)} onClick={() => setChosen(event)}>Book</button>
-        </li>)}</ul>
+        <ul className="event-list">{events.map((event, index) => <EventCard key={event.id}
+          event={event} featured={index === 0} book={() => setChosen(event)} />)}</ul>
       )}
     {chosen && <BookingForm event={chosen} token={token} close={() => setChosen(null)} saved={booking => {
       setChosen(null); setConfirmation(booking); setReload(value => value + 1);
@@ -145,4 +182,3 @@ export function MyBookings({ token }: { token: string }) {
     </Modal>}
   </main>;
 }
-

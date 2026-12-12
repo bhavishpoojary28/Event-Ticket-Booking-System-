@@ -1,8 +1,8 @@
-export type Account = { id: string; name: string; email: string; role: "customer" | "admin" };
+﻿export type Account = { id: string; name: string; email: string; role: "customer" | "admin" };
 export type Session = { token: string; user: Account };
 export type EventItem = {
   id: string; code: string; name: string; venue: string; category: string;
-  startsAt: string; priceMinor: number; availableSeats: number;
+  startsAt: string; priceMinor: number; availableSeats: number; imageUrl?: string | null;
 };
 export type Booking = {
   id: string; event: EventItem | null; tickets: number; priceMinor: number;

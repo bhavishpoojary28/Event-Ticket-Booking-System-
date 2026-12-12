@@ -33,8 +33,7 @@ export function Admin({ token }: { token: string }) {
   }
 
   return <main id="main" className="content-shell">
-    <header className="listing-masthead"><h1>Manage events<span>.</span></h1></header>
-    <button className="primary" onClick={() => setAction({ kind: "create" })}>Create event</button>
+    <header className="listing-masthead admin-masthead"><h1>Manage events<span>.</span></h1><button className="primary" onClick={() => setAction({ kind: "create" })}>Create event</button></header>
     {loading ? <p role="status">Loading events…</p> : error ? <p role="alert" className="error">{error}</p> :
       !events.length ? <p>No upcoming events.</p> :
         <div className="admin-table-wrap"><table className="admin-table">
@@ -79,6 +78,7 @@ function AdminForm({ action, token, close, saved }: {
         : await api<{ event: EventItem }>(path, {
           method: event ? "PUT" : "POST", token,
           body: {
+            imageUrl: String(values.get("imageUrl") ?? "").trim() || null,
             name: values.get("name"), code: values.get("code"), venue: values.get("venue"), category: values.get("category"),
             startsAt: new Date(String(values.get("startsAt"))).toISOString(),
             priceMinor: Math.round(Number(values.get("price")) * 100),
@@ -98,6 +98,7 @@ function AdminForm({ action, token, close, saved }: {
             <label>Event name<input name="name" defaultValue={event?.name} maxLength={160} required /></label>
             <label>Event code<input name="code" defaultValue={event?.code} pattern="[A-Za-z0-9\-]+" maxLength={40} required /></label>
             <label>Venue<input name="venue" defaultValue={event?.venue} maxLength={160} required /></label>
+            <label>Image URL (optional)<input name="imageUrl" type="url" placeholder="https://…" defaultValue={event?.imageUrl ?? ""} maxLength={2048} /></label>
             <label>Category<input name="category" defaultValue={event?.category} maxLength={80} required /></label>
             <label>Starts at (local time)<input type="datetime-local" name="startsAt" defaultValue={event && localInput(event.startsAt)} required /></label>
             <label>Ticket price (₹)<input type="number" name="price" min="0" max="1000000" step=".01" defaultValue={event && event.priceMinor / 100} required /></label>
