@@ -1,6 +1,7 @@
 import express, { type ErrorRequestHandler } from "express";
 import helmet from "helmet";
 import cors from "cors";
+import { rateLimit } from "express-rate-limit";
 import { authRouter } from "./auth-router";
 import { createLoginRouter } from "./login-router";
 import { createEventsRouter } from "./events-router";
@@ -38,7 +39,13 @@ export function createApp(options: { clientOrigin?: string; jwtSecret?: string }
   app.use(helmet());
   if (options.clientOrigin) app.use(cors({ origin: options.clientOrigin }));
   app.use(express.json({ limit: "32kb" }));
-  app.use("/api/auth", authRouter, createLoginRouter(options.jwtSecret));
+  app.use("/api/auth", rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 40,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { error: { code: "RATE_LIMITED", message: "Too many requests. Try again later." } },
+  }), authRouter, createLoginRouter(options.jwtSecret));
   app.use("/api/events", createEventsRouter(options.jwtSecret));
   app.use("/api/bookings", createBookingsRouter(options.jwtSecret));
   app.use((_req, res) => {
@@ -47,6 +54,7 @@ export function createApp(options: { clientOrigin?: string; jwtSecret?: string }
   app.use(handleError);
   return app;
 }
+
 
 
 

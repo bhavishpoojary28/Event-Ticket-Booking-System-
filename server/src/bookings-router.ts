@@ -37,7 +37,7 @@ export const bookEvent: RequestHandler = async (req, res) => {
     const event = await Event.findOneAndUpdate(
       { _id: eventId, archivedAt: null, startsAt: { $gt: new Date() }, availableSeats: { $gte: tickets } },
       { $inc: { availableSeats: -tickets } },
-      { new: true, session },
+      { returnDocument: "after", session },
     );
     if (!event) {
       const exists = await Event.exists({ _id: eventId, archivedAt: null }).session(session);
@@ -71,7 +71,7 @@ export function createBookingsRouter(secret?: string) {
       const cancelled = await Booking.findOneAndUpdate(
         { ...owned, status: "confirmed" },
         { $set: { status: "cancelled", cancelledAt: new Date() } },
-        { new: true, session },
+        { returnDocument: "after", session },
       );
       if (!cancelled) {
         const exists = await Booking.exists(owned).session(session);
@@ -82,7 +82,7 @@ export function createBookingsRouter(secret?: string) {
       const event = await Event.findOneAndUpdate(
         { _id: cancelled.eventId, startsAt: { $gt: new Date() } },
         { $inc: { availableSeats: cancelled.tickets } },
-        { new: true, session },
+        { returnDocument: "after", session },
       );
       if (!event) throw new ApiError(409, "CANCELLATION_CLOSED", "Cancellation closes when the event starts.");
       return presentBooking(cancelled, presentEvent(event));
@@ -91,3 +91,4 @@ export function createBookingsRouter(secret?: string) {
   });
   return router;
 }
+

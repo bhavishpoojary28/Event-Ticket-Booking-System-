@@ -95,7 +95,7 @@ export function createEventsRouter(secret?: string) {
     const fields = updateFields.safeParse(req.body);
     if (!fields.success) throw new ApiError(400, "INVALID_EVENT", "Check the event details.");
     try {
-      const updated = await Event.findOneAndUpdate({ _id: id, archivedAt: null }, { $set: fields.data }, { new: true });
+      const updated = await Event.findOneAndUpdate({ _id: id, archivedAt: null }, { $set: fields.data }, { returnDocument: "after" });
       if (!updated) throw new ApiError(404, "EVENT_NOT_FOUND", "Event not found.");
       res.json({ event: presentEvent(updated) });
     } catch (error) {
@@ -113,7 +113,7 @@ export function createEventsRouter(secret?: string) {
     const event = await Event.findOneAndUpdate(
       { _id: id, archivedAt: null, availableSeats: { $lte: 1_000_000 - input.data.seats } },
       { $inc: { availableSeats: input.data.seats } },
-      { new: true },
+      { returnDocument: "after" },
     );
     if (!event) {
       const exists = await Event.exists({ _id: id, archivedAt: null });
@@ -130,7 +130,7 @@ export function createEventsRouter(secret?: string) {
       const event = await Event.findOneAndUpdate(
         { _id: id, archivedAt: null },
         { $set: { archivedAt: now } },
-        { new: true, session },
+        { returnDocument: "after", session },
       );
       if (!event) throw new ApiError(404, "EVENT_NOT_FOUND", "Event not found.");
       if (event.startsAt > now && await Booking.exists({ eventId: id, status: "confirmed" }).session(session)) {
@@ -143,5 +143,6 @@ export function createEventsRouter(secret?: string) {
   router.post("/:id/book", bookEvent);
   return router;
 }
+
 
 
