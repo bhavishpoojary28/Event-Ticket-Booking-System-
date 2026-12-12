@@ -8,6 +8,8 @@ import { bookEvent } from "./bookings-router";
 import { presentEvent } from "./present-event";
 import { requireAccount, requireAdmin } from "./require-account";
 
+const MAX_EVENT_CAPACITY = 1_000_000;
+
 const eventFields = z.object({
   code: z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{1,40}$/),
   name: z.string().trim().min(1).max(160),
@@ -15,12 +17,12 @@ const eventFields = z.object({
   category: z.string().trim().min(1).max(80),
   startsAt: z.iso.datetime({ offset: true }).transform(value => new Date(value)),
   priceMinor: z.number().int().min(0).max(100_000_000),
-  availableSeats: z.number().int().min(0).max(1_000_000),
+  availableSeats: z.number().int().min(0).max(MAX_EVENT_CAPACITY),
 });
 
 const updateFields = eventFields.omit({ availableSeats: true }).partial().strict()
   .refine(fields => Object.keys(fields).length > 0);
-const seatFields = z.object({ seats: z.number().int().min(1).max(1_000_000) });
+const seatFields = z.object({ seats: z.number().int().min(1).max(MAX_EVENT_CAPACITY) });
 const searchText = z.string().trim().min(1).max(160).optional();
 const searchDate = z.iso.datetime({ offset: true }).transform(value => new Date(value)).optional();
 const searchPrice = z.string().regex(/^\d{1,9}$/).transform(Number).optional();
@@ -110,16 +112,25 @@ export function createEventsRouter(secret?: string) {
     const id = eventId(req.params.id);
     const input = seatFields.safeParse(req.body);
     if (!input.success) throw new ApiError(400, "INVALID_SEATS", "Enter a positive whole number of seats.");
-    const event = await Event.findOneAndUpdate(
-      { _id: id, archivedAt: null, availableSeats: { $lte: 1_000_000 - input.data.seats } },
-      { $inc: { availableSeats: input.data.seats } },
-      { returnDocument: "after" },
-    );
-    if (!event) {
-      const exists = await Event.exists({ _id: id, archivedAt: null });
-      if (!exists) throw new ApiError(404, "EVENT_NOT_FOUND", "Event not found.");
-      throw new ApiError(409, "SEAT_LIMIT", "This would exceed the event seat limit.");
-    }
+    const event = await mongoose.connection.transaction(async session => {
+      // Every booking and cancellation writes this event in its own transaction.
+      // Writing it first makes concurrent inventory changes retry against a fresh snapshot.
+      const updated = await Event.findOneAndUpdate(
+        { _id: id, archivedAt: null },
+        { $inc: { availableSeats: input.data.seats } },
+        { returnDocument: "after", session },
+      );
+      if (!updated) throw new ApiError(404, "EVENT_NOT_FOUND", "Event not found.");
+
+      const [confirmed] = await Booking.aggregate<{ tickets: number }>([
+        { $match: { eventId: updated._id, status: "confirmed" } },
+        { $group: { _id: null, tickets: { $sum: "$tickets" } } },
+      ]).session(session);
+      if (updated.availableSeats + (confirmed?.tickets ?? 0) > MAX_EVENT_CAPACITY) {
+        throw new ApiError(409, "SEAT_LIMIT", "This would exceed the event seat limit.");
+      }
+      return updated;
+    });
     res.json({ event: presentEvent(event) });
   });
 
@@ -143,6 +154,3 @@ export function createEventsRouter(secret?: string) {
   router.post("/:id/book", bookEvent);
   return router;
 }
-
-
-
