@@ -88,7 +88,7 @@ npm run test:browser
 
 The browser suite requires local Chrome and uses an isolated replica set. It captures demo screenshots and closes all resources after completion.
 
-The latest complete backend run passed **18 tests in six suites**. Combined native V8 coverage measured **72.61% lines** and **73.57% branches**. Browser flows passed on desktop and a 390px mobile viewport. See the [executed test report](docs/test-report.md) and [official requirement traceability](docs/assessment.md).
+The latest complete backend run passed **18 tests in six suites**. Combined native V8 coverage measured **72.61% lines** and **74.56% branches**. Browser flows passed on desktop and a 390px mobile viewport. See the [executed test report](docs/test-report.md) and [official requirement traceability](docs/assessment.md).
 
 The Git history records separate verified changes for Red and Green, with refactoring commits when warranted. Red entries record a missing route or behavior first, followed by the implementation and the passing result. The test report records setup failures separately from expected behavior failures.
 
@@ -103,3 +103,4 @@ AI made it quicker to explore the UI and backend structure, but its suggestions 
 Candidate reflection pending. Review and personalise this section with your own assessment of the implementation, the decisions you would defend or change, and what you personally verified. Include the tools used in your ChatGPT planning session as applicable. The candidate is responsible for the submitted implementation and for checking the accuracy of this reflection.
 
 Preserve complete Codex and ChatGPT assessment conversations under `prompts/` using original exports or public full-conversation links. Follow the assessment's limited redaction rules. The current session's final messages and the separate ChatGPT planning conversation must be included before the submission bundle is final.
+
