@@ -13,7 +13,8 @@
     "seed:admin": "node --env-file-if-exists=.env dist/server/seed-admin.js",
     "lint": "eslint server/src client/src client/vite.config.ts",
     "typecheck": "tsc --noEmit && npm --prefix client exec -- tsc --noEmit -p client/tsconfig.json",
-    "test:coverage": "npm run build && jest --runInBand --coverage --coverageProvider=v8 --collectCoverageFrom=dist/server/**/*.js"
+    "test:coverage": "npm run build && c8 --include=dist/server/**/*.js --all --reporter=text --reporter=lcov --reporter=json-summary jest --runInBand",
+    "test:browser": "npm run build && npm run build --prefix client && node scripts/browser-smoke.cjs"
   },
   "keywords": [],
   "author": "",
@@ -36,9 +37,11 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.12",
+    "c8": "^12.0.0",
     "eslint": "^10.17.0",
     "jest": "^30.5.2",
     "mongodb-memory-server-core": "^12.0.0",
+    "playwright-core": "^1.66.0",
     "supertest": "^7.3.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0"
