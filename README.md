@@ -109,3 +109,4 @@ Tests for registration, login, event access and concurrent booking failed before
 During development, I reviewed the website and identified missing event images for the Sports and Workshop categories. I provided feedback and requested corrections. This helped me understand that AI-generated output still requires human review and verification.
 
 AI helped me explore the UI and backend structure more quickly and accelerated development and troubleshooting. However, its output was not always correct on the first attempt. I learned the importance of validating functionality, checking edge cases and reviewing the results before accepting changes.
+"# Event-Ticket-Booking-System-" 
