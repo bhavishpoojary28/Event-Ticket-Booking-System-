@@ -1,7 +1,7 @@
 const { spawnSync } = require("node:child_process");
 const { resolve } = require("node:path");
 
-test("registration persists an ordinary customer and rejects duplicate email", () => {
+test("authentication, event administration, and booking rules hold against a real replica set", () => {
   const run = spawnSync(process.execPath, [resolve(__dirname, "registration.integration.cjs")], {
     encoding: "utf8",
     timeout: 120000,
@@ -10,3 +10,4 @@ test("registration persists an ordinary customer and rejects duplicate email", (
   if (run.error) throw run.error;
   if (run.status !== 0) throw new Error(run.stderr || run.stdout);
 });
+

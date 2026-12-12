@@ -107,6 +107,35 @@ async function verifyRegistration() {
     assert.equal(afterDelete.body.events.some(item => item.code === "DOOR-RACE"), false);
     const history = await request(app).get("/api/bookings/me").set("Authorization", owner);
     assert.equal(history.body.bookings[0].event.code, "DOOR-RACE");
+    assert.equal((await request(app).get("/api/events/search?minPriceMinor=10&maxPriceMinor=1").set("Authorization", owner)).status, 400);
+    assert.equal((await request(app).get("/api/events/search?from=2030-01-02T00%3A00%3A00Z&to=2030-01-01T00%3A00%3A00Z").set("Authorization", owner)).status, 400);
+    assert.equal((await request(app).get("/api/events/search?name=%2E%2A").set("Authorization", owner)).body.events.length, 0);
+    assert.equal((await request(app).put("/api/events/invalid").set("Authorization", adminAuth).send({ priceMinor: 1 })).status, 400);
+    assert.equal((await request(app).post("/api/events").set("Authorization", adminAuth).send({ ...event, priceMinor: -1 })).status, 400);
+    const expiredToken = require("jsonwebtoken").sign({}, jwtSecret, {
+      subject: response.body.user.id, issuer: "doorline", audience: "doorline-client", expiresIn: -1,
+    });
+    assert.equal((await request(app).get("/api/events").set("Authorization", `Bearer ${expiredToken}`)).status, 401);
+
+    for (const tickets of [-1, 1.5, "2", null]) {
+      const rejected = await request(app).post(`/api/events/${created.body.event.id}/book`).set("Authorization", authorization).send({ tickets });
+      assert.equal(rejected.status, 400);
+    }
+    const tooMany = await request(app).post(`/api/events/${created.body.event.id}/book`).set("Authorization", authorization).send({ tickets: 13 });
+    assert.equal(tooMany.status, 409);
+    const oldEvent = await mongoose.connection.collection("events").findOne({ code: "DOOR-OLD" });
+    const oldBooking = await request(app).post(`/api/events/${oldEvent._id}/book`).set("Authorization", authorization).send({ tickets: 1 });
+    assert.equal(oldBooking.status, 409);
+    const one = await request(app).post(`/api/events/${created.body.event.id}/book`).set("Authorization", authorization).send({ tickets: 1 });
+    assert.equal(one.status, 201);
+    assert.equal(one.body.booking.totalMinor, 45000);
+    assert.equal(one.body.booking.event.availableSeats, 11);
+    assert.equal((await request(app).delete(`/api/events/${created.body.event.id}`).set("Authorization", adminAuth)).status, 409);
+    assert.equal((await request(app).put(`/api/events/${created.body.event.id}`).set("Authorization", adminAuth).send({ startsAt: past.startsAt })).status, 200);
+    assert.equal((await request(app).post(`/api/bookings/${one.body.booking.id}/cancel`).set("Authorization", authorization)).status, 409);
+    const lateBooking = await request(app).get("/api/bookings/me").set("Authorization", authorization);
+    assert.equal(lateBooking.body.bookings.find(item => item.id === one.body.booking.id).status, "confirmed");
+    assert.equal((await mongoose.connection.collection("events").findOne({ code: event.code })).availableSeats, 11);
   } finally {
     await mongoose.disconnect();
     await replica.stop();
@@ -117,6 +146,7 @@ verifyRegistration().catch(error => {
   console.error(error);
   process.exitCode = 1;
 });
+
 
 
 
