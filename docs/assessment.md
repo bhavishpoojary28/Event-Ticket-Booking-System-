@@ -1,9 +1,12 @@
 ﻿# Assessment traceability
 
+The mandatory backend and frontend requirements are complete. The final Codex export, ChatGPT conversation submission and final Git bundle are pending.
+
 | Requirement | Evidence | Result |
 | --- | --- | --- |
-| Fresh repository and genuine Red–Green–Refactor history | Git starts with the fresh setup commit and contains verified Red and Green changes for backend behavior | PASS |
-| AI co-author trailers | Commit message audit verifies Codex and exactly two empty lines ahead of each trailer | PASS |
+| Fresh repository | The sole root commit `31f2738` has author and committer timestamps of 11 December 2026 at 10:48:47 PM IST, after the reported assessment receipt on 10 December 2026 at 10:20 PM IST | PASS |
+| Red–Green–Refactor history | Registration tests in `0909dc5` precede implementation in `3aa5bb2` and refactoring in `f34ffa1` | PASS |
+| AI co-author trailers | Each commit ends with `Co-authored-by: Codex <AI@users.noreply.github.com>` preceded by exactly two empty lines | PASS |
 | Persistent MongoDB and JWT auth | Replica-set integration persists account and bookings, checks hashed password, duplicate email, registration role, login, invalid/expired auth | PASS |
 | Admin create, update, and delete events | Integration and browser suites exercise these routes and screens | PASS |
 | Unique event codes | Create and update conflicts tested | PASS |
@@ -19,10 +22,10 @@
 | SPA authentication and authorities | Browser registration, login, reload, sign-out, customer nav, admin access | PASS |
 | Responsive UI and admission ticket | Desktop and 390px Chrome run and screenshot review | PASS |
 | Keyboard navigation and reduced motion | Chrome keyboard event navigation and reduced-motion browser context; full assistive-technology audit pending | PASS |
-| README and actual screenshots | Verified captures taken against the real local API and database | PASS |
-| Test report | Executed tests and coverage recorded | PASS |
-| Complete original AI conversations | Only the placeholder is tracked. Include every assessment Codex conversation and the ChatGPT planning conversation | FAIL |
-| Candidate AI reflection | The My AI Usage heading and tool disclosures exist. Candidate reflection is still pending | FAIL |
-| Hosted CI and deployed application | Local workflow commands passed; hosted runs pending | NOT VERIFIED |
-| Assessment receipt chronology | Fresh root commit exists. Confirm the actual assessment receipt time from the original recruitment message | NOT VERIFIED |
-| Submission link or final bundle | Local review bundle is available. Final submission still requires committed histories and candidate reflection | FAIL |
+| README and screenshots | All eight [README](../README.md) screenshots were visually reviewed. The subsequent booking deadline change preserves the captured layouts | PASS |
+| Test report | The [recorded test results](test-report.md) show 18 passing backend tests across six suites, with 73.66% line coverage and 76.00% branch coverage. The browser checks ran separately | PASS |
+| My AI Usage | The committed [reflection](../README.md#my-ai-usage) describes ChatGPT, Codex, image generation, human review and verification | PASS |
+| Final Codex conversation export | The untracked draft is incomplete. The final export must include every assessment session and preserve the original content except for permitted redactions of credentials, personal information and local file paths | PENDING |
+| ChatGPT conversation submission | The compliant format for the complete planning conversation remains unresolved | PENDING |
+| Hosted CI and optional deployment | Local workflow checks passed. Hosted runs and deployment remain unverified | PENDING |
+| Final Git bundle | The local review bundle predates the reflection. The final bundle has not been created or verified | PENDING |
