@@ -31,3 +31,10 @@ The rollback scenario forced booking record validation to fail after the seat re
 - **Browser.** All five WebP assets loaded on desktop and at 390px. A broken custom image fell back to the category asset, the admin form saved and cleared URLs, and reduced-motion mode disabled the ticket animation. Authentication, search, booking, cancellation and admin flows passed.
 - **Visual QA.** The first redesigned mobile run exposed photo overflow. The corrected run passed, and screenshot capture waits for lazy images.
 - **Execution.** Six suites passed 18 Jest tests, including the expanded replica-set integration scenario. Lint, both TypeScript checks and both production builds passed.
+
+## Discovery image regression
+
+- **Red.** The browser found Floodlit Derby but timed out waiting for its Sports image. Sports and Workshop had no category match. Unrecognized categories had no default image.
+- **Green.** Chrome decoded seven category images and the default, including an unknown category with a broken custom URL. Desktop booked Floodlit Derby after filtering, and mobile booked Sunday Printroom. Both flows verified the images after refresh, after filtering, when returning from booking confirmation and on discovery after cancellation.
+- **Local review.** Both original demo cards loaded their new images after a mobile refresh on the existing local review site.
+- **Execution.** Lint, type checks, backend and frontend production builds, six suites with 18 Jest tests, and the expanded browser smoke test passed.

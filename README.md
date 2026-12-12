@@ -98,7 +98,7 @@ For Vercel, set the project root to `client`, use its Vite preset and set `VITE_
 
 ## My AI Usage
 
-I used Codex to interpret the assessment, write initial tests and application code, debug environment and integration issues, execute checks, create screenshots and draft documentation. I used the OpenAI image generation tool for fictional event imagery and recorded the prompts in the image credits. Each AI-assisted commit has a Codex co-author trailer. Development used genuine failing tests before implementation, including registration, login, event access and concurrent booking.
+I used Codex to interpret the assessment, write initial tests and application code, debug environment and integration issues, execute checks, create screenshots and draft documentation. I used the built-in OpenAI image generation tool for fictional event imagery, including the Sports, Workshop and general fallback assets. The image credits include the saved filenames and exact prompts. Each AI-assisted commit has a Codex co-author trailer. Development used genuine failing tests before implementation, including registration, login, event access and concurrent booking.
 
 AI made it quicker to explore the UI and backend structure, but its suggestions still needed execution and review. The first startup test used a timeout that proved too short. The MongoDB driver also failed to complete its handshake inside Jest's VM, while the same driver connected from native Node. The startup tests were rerun against the original and corrected code, and the integration check now runs in a bounded child process.
 

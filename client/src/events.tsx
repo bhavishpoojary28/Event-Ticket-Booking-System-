@@ -22,16 +22,18 @@ function Ticket({ booking }: { booking: Booking }) {
 const categoryPhotos: [RegExp, string][] = [
   [/concert|music|percussion/i, "concert"],
   [/tech|conference|summit/i, "conference"],
-  [/exhibition|gallery|art/i, "exhibition"],
+  [/\b(?:sports?|football|soccer|cricket|basketball|tennis|derby)\b/i, "sports"],
+  [/\b(?:workshops?|classes|masterclass|printmaking)\b/i, "workshop"],
+  [/\b(?:exhibitions?|galler(?:y|ies)|arts?)\b/i, "exhibition"],
   [/comedy|stand.up/i, "comedy"],
   [/culture|cultural|festival|dance|theatr/i, "culture"],
 ];
 
 function EventPhoto({ event, eager }: { event: EventItem; eager: boolean }) {
   const category = categoryPhotos.find(([pattern]) => pattern.test(event.category))?.[1];
-  const fallback = category ? `/event-photos/${category}.webp` : undefined;
+  const categoryPhoto = category ? `/event-photos/${category}.webp` : undefined;
   const [failed, setFailed] = useState<string[]>([]);
-  const src = [event.imageUrl, fallback].find(candidate => candidate && !failed.includes(candidate));
+  const src = [event.imageUrl, categoryPhoto, "/event-photos/default.webp"].find(candidate => candidate && !failed.includes(candidate));
   return <div className="event-photo" aria-hidden="true">
     {src && <img src={src} alt="" loading={eager ? "eager" : "lazy"} decoding="async"
       referrerPolicy="no-referrer" onError={() => setFailed(current => [...current, src])} />}
