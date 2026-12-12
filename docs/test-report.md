@@ -38,3 +38,10 @@ The rollback scenario forced booking record validation to fail after the seat re
 - **Green.** Chrome decoded seven category images and the default, including an unknown category with a broken custom URL. Desktop booked Floodlit Derby after filtering, and mobile booked Sunday Printroom. Both flows verified the images after refresh, after filtering, when returning from booking confirmation and on discovery after cancellation.
 - **Local review.** Both original demo cards loaded their new images after a mobile refresh on the existing local review site.
 - **Execution.** Lint, type checks, backend and frontend production builds, six suites with 18 Jest tests, and the expanded browser smoke test passed.
+
+## Frontend booking deadline regression
+
+- **Red (fcf7c70).** In a paused Chrome clock, Book was enabled 1 ms before the event and remained enabled at its exact start. The regression failed in the Kolkata browser context.
+- **Green (209f198).** The production frontend scheduled a render at the event start. Book was enabled 1 ms before the event, disabled at its exact start, and stayed disabled 1 ms afterward, without a page refresh. The same stored timestamp passed in both Asia/Kolkata and America/Los_Angeles.
+- **Regression.** The full Chrome smoke flow passed, including sold-out controls, filtering, booking and cancellation. The backend integration scenario still rejects past-event bookings. Lint, frontend and backend type checks, and both production builds passed.
+- **Backend results.** Six suites and 18 tests passed. Coverage was 73.66% lines and 76.00% branches. The Chrome deadline checks run separately from the Jest count.
