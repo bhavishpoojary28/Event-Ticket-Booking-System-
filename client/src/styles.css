@@ -62,3 +62,39 @@ input { border: 1px solid #766c60; background: white; padding: .7rem; min-width:
   .admission-grid { grid-template-columns: 1fr; }
   .form-panel { border-left: 0; border-top: 1px dashed var(--ink); }
 }
+
+.masthead { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+nav { display: flex; flex-wrap: wrap; gap: 1rem; }
+nav a:hover, nav button:hover, .form-panel a:hover { text-decoration: underline; }
+.content-shell { width: min(1200px, 92vw); margin: 2rem auto 5rem; }
+.listing-masthead { padding: clamp(1rem, 4vw, 3rem) 0; }
+.listing-masthead h1 { max-width: none; }
+.filter-strip { border-block: 1px solid var(--ink); display: grid; grid-template-columns: 2fr repeat(4, minmax(7rem, 1fr)) auto auto; gap: .75rem; align-items: end; padding: 1rem 0; margin-bottom: 1.5rem; }
+.filter-strip > button { min-height: 3rem; }
+.event-list { list-style: none; padding: 0; }
+.event-list li { display: grid; grid-template-columns: minmax(7rem, .7fr) 3fr minmax(6rem, 1fr) auto; align-items: center; gap: 1rem; padding: 1.3rem 0; border-bottom: 1px solid var(--ink); }
+.event-list h2 { font-size: clamp(1.4rem, 3vw, 2.4rem); font-weight: 900; line-height: 1; margin-bottom: .4rem; }
+.event-category { color: var(--accent); font-weight: 700; }
+.event-availability { display: grid; gap: .25rem; }
+button:disabled { opacity: .6; cursor: not-allowed; }
+dialog { position: fixed; inset: 0; margin: auto; width: min(34rem, 92vw); max-height: 90dvh; overflow: auto; background: #fffaf1; color: var(--ink); border: 1px solid var(--ink); padding: 1.5rem; }
+dialog::backdrop { background: rgb(37 33 28 / .66); }
+.dialog-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.dialog-head h2, .ticket-reveal h3 { font-size: 1.5rem; font-weight: 900; line-height: 1.1; }
+.dialog-head button, .booking-meta button { text-decoration: underline; }
+dialog > .primary { margin-top: 1rem; }
+.ticket-reveal { display: grid; grid-template-columns: 1fr minmax(9rem, .55fr); border: 1px solid var(--ink); background: #fffaf1; animation: ticket-in 240ms ease-out both; }
+.ticket-reveal > div { padding: 1rem; }
+.ticket-stub { border-left: 1px dashed var(--ink); background: #eadac6; }
+.ticket-code { font: .7rem/1.4 monospace; overflow-wrap: anywhere; margin-top: .8rem; }
+.booking-list { display: grid; gap: 1.5rem; max-width: 55rem; }
+.booking-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; padding-top: .6rem; }
+@keyframes ticket-in { from { transform: translateY(.35rem) rotateX(8deg); opacity: .5; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ticket-reveal { animation: none; } }
+@media (max-width: 1000px) { .filter-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 630px) {
+  .filter-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filter-strip label:first-child { grid-column: 1 / -1; }
+  .event-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .event-list li > div:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+}
