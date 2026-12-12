@@ -1,11 +1,11 @@
 ﻿import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { api, eventTime, money, unavailable, type Booking, type EventItem } from "./api";
 
-export function Modal({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
+export function Modal({ title, close, children, busy = false }: { title: string; close: () => void; children: ReactNode; busy?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { dialog.current?.showModal(); }, []);
-  return <dialog ref={dialog} onClose={close} aria-label={title}>
-    <div className="dialog-head"><h2>{title}</h2><button type="button" onClick={close}>Close</button></div>
+  return <dialog ref={dialog} onClose={close} onCancel={event => { if (busy) event.preventDefault(); }} aria-label={title}>
+    <div className="dialog-head"><h2>{title}</h2><button type="button" onClick={close} disabled={busy}>Close</button></div>
     {children}
   </dialog>;
 }
@@ -95,7 +95,7 @@ function BookingForm({ event, token, close, saved }: { event: EventItem; token: 
       setError((problem as Error).message);
     } finally { setPending(false); }
   }
-  return <Modal title={event.name} close={() => { if (!pending) close(); }}>
+  return <Modal title={event.name} close={close} busy={pending}>
     <form className="grid gap-4" onSubmit={submit}>
       <p>{event.availableSeats} seats available · {money(event.priceMinor)} per ticket</p>
       <label>Tickets<input type="number" min={1} max={event.availableSeats} step={1} value={count} onChange={input => setCount(input.target.value)} required /></label>
@@ -138,10 +138,11 @@ export function MyBookings({ token }: { token: string }) {
         <Ticket booking={booking} /><div className="booking-meta"><p><strong>{booking.status === "confirmed" ? "Confirmed" : "Cancelled"}</strong> · Booked {eventTime(booking.bookedAt)}</p>
         <button disabled={booking.status !== "confirmed" || !booking.event || Date.parse(booking.event.startsAt) <= Date.now()} onClick={() => { setError(""); setCancel(booking); }}>Cancel booking</button></div>
       </li>)}</ul>}
-    {cancel && <Modal title="Cancel booking?" close={() => { if (!pending) setCancel(null); }}>
+    {cancel && <Modal title="Cancel booking?" close={() => setCancel(null)} busy={pending}>
       <p>This returns {cancel.tickets} {cancel.tickets === 1 ? "seat" : "seats"} to {cancel.event?.name}.</p>
       {error && <p role="alert" className="error">{error}</p>}
       <button className="primary" disabled={pending} onClick={confirm}>{pending ? "Cancelling…" : "Confirm cancellation"}</button>
     </Modal>}
   </main>;
 }
+

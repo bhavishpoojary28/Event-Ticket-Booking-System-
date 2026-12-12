@@ -98,3 +98,10 @@ dialog > .primary { margin-top: 1rem; }
   .event-list li { grid-template-columns: minmax(0, 1fr) auto; }
   .event-list li > div:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
 }
+
+.admin-table-wrap { overflow-x: auto; margin-top: 1.5rem; }
+.admin-table { width: 100%; border-collapse: collapse; text-align: left; min-width: 42rem; }
+.admin-table th, .admin-table td { padding: .8rem; border-bottom: 1px solid var(--ink); vertical-align: top; }
+.admin-table small { display: block; font-weight: 400; }
+.admin-actions { display: flex; gap: .75rem; }
+.admin-actions button { text-decoration: underline; white-space: nowrap; }

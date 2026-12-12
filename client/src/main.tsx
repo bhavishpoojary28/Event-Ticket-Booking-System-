@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { api, type Session } from "./api";
 import { Discovery, MyBookings } from "./events";
+import { Admin } from "./admin";
 import "./styles.css";
 
 function AuthForm({ registration, onLogin }: { registration: boolean; onLogin: (session: Session) => void }) {
@@ -62,11 +63,12 @@ function App() {
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="masthead">
       <Link to="/" className="wordmark">doorline<span>.</span></Link>
-      {session && <nav aria-label="Main"><Link to="/">Events</Link><Link to="/bookings">My bookings</Link><button onClick={signOut}>Sign out</button></nav>}
+      {session && <nav aria-label="Main"><Link to="/">Events</Link><Link to="/bookings">My bookings</Link>{session.user.role === "admin" && <Link to="/admin">Admin</Link>}<button onClick={signOut}>Sign out</button></nav>}
     </header>
     <Routes>
       <Route path="/" element={session ? <Discovery token={session.token} /> : <Navigate to="/login" replace />} />
       <Route path="/bookings" element={session ? <MyBookings token={session.token} /> : <Navigate to="/login" replace />} />
+      <Route path="/admin" element={session?.user.role === "admin" ? <Admin token={session.token} /> : <Navigate to="/" replace />} />
       <Route path="/register" element={session ? <Navigate to="/" replace /> : <AuthForm key="register" registration onLogin={signIn} />} />
       <Route path="/login" element={session ? <Navigate to="/" replace /> : <AuthForm key="login" registration={false} onLogin={signIn} />} />
       <Route path="*" element={<Navigate to="/" replace />} />
@@ -75,3 +77,4 @@ function App() {
 }
 
 createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);
+
