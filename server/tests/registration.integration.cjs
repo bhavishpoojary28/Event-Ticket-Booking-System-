@@ -12,7 +12,8 @@ async function verifyRegistration() {
   });
   try {
     await mongoose.connect(replica.getUri(), { dbName: "doorline_test", serverSelectionTimeoutMS: 5000 });
-    const app = createApp();
+    const jwtSecret = "isolated-test-signing-secret-at-least-32-bytes";
+    const app = createApp({ jwtSecret });
     const email = "asha@example.com";
     const password = "example-password";
     const credentials = { name: "Asha Rao", email: "ASHA@example.com", password, role: "admin" };
@@ -28,6 +29,14 @@ async function verifyRegistration() {
     assert.equal(duplicate.status, 409);
     assert.equal(duplicate.body.error.code, "EMAIL_IN_USE");
     assert.equal(await users.countDocuments({ email }), 1);
+    const login = await request(app).post("/api/auth/login").send(credentials);
+    assert.equal(login.status, 200);
+    assert.deepEqual(login.body.user, response.body.user);
+    const { createAccessTokens } = require("../../dist/server/access-tokens");
+    assert.equal(createAccessTokens(jwtSecret).verify(login.body.token), response.body.user.id);
+    const invalid = await request(app).post("/api/auth/login").send({ ...credentials, password: "wrong-password" });
+    assert.equal(invalid.status, 401);
+    assert.equal(invalid.body.error.code, "INVALID_CREDENTIALS");
   } finally {
     await mongoose.disconnect();
     await replica.stop();
@@ -38,3 +47,4 @@ verifyRegistration().catch(error => {
   console.error(error);
   process.exitCode = 1;
 });
+
