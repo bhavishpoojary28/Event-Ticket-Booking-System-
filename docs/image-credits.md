@@ -1,6 +1,8 @@
-# Event imagery
+﻿# Event imagery
 
 The five bundled illustrative photographs were generated specifically for Doorline using OpenAI's built-in image generation tool. They depict fictional events and are distributed as optimized local WebP assets. An event administrator can supply a separate HTTPS image where they have permission to use it.
+
+The generation used no third-party photo inputs. OpenAI describes ownership of generated output in its [Terms of Use](https://openai.com/policies/terms-of-use/#content).
 
 ## Generation prompts
 

@@ -9,7 +9,7 @@
 | Login and protected event creation Red | HTTP 404 where the required routes were expected |
 | Booking and event administration Red | HTTP 404 before their handlers existed |
 | Latest complete backend suite | 6 suites, 18 passed, including the multi-step replica-set scenario |
-| Native V8 coverage | 72.61% lines, 72.61% statements, 74.56% branches, 69.86% functions |
+| Native V8 coverage | 73.66% lines, 73.66% statements, 76.00% branches, 69.86% functions |
 | Lint and type checking | Passed locally |
 | Frontend production build | Passed locally |
 | Chrome desktop and mobile flow | Passed registration, login, filters and reset, sold-out control, booking, cancellation, reload, keyboard navigation, logout, admin provisioning, create/edit/delete and seat addition |
@@ -22,3 +22,12 @@ MongoDB 8.0.12 ran as a temporary replica set. The driver handshake failed in th
 
 
 The rollback scenario forced booking record validation to fail after the seat reservation, then checked that availability and booking count remained unchanged. A boundary test sent the same exact timestamp as both inclusive date filters. The browser run exercised the real admin provisioning command and filter reset.
+
+## Focused quality pass
+
+- **Inventory Red.** After two tickets were booked on a 999,999-seat event, one additional seat was accepted. The next request returned HTTP 200 where HTTP 409 was required.
+- **Inventory Green.** The same scenario returned SEAT_LIMIT. Cancellation restored availability to exactly 1,000,000 seats. The test also verified customer denial for event updates and deletion, refusal to edit availability through event details, and rejection of zero, fractional and string seat quantities.
+- **Image URL Red and Green.** A valid HTTPS URL initially returned 400. After implementation, the API saved and returned it, rejected an unsafe scheme, and cleared the field on request.
+- **Browser.** All five WebP assets loaded on desktop and at 390px. A broken custom image fell back to the category asset, the admin form saved and cleared URLs, and reduced-motion mode disabled the ticket animation. Authentication, search, booking, cancellation and admin flows passed.
+- **Visual QA.** The first redesigned mobile run exposed photo overflow. The corrected run passed, and screenshot capture waits for lazy images.
+- **Execution.** Six suites passed 18 Jest tests, including the expanded replica-set integration scenario. Lint, both TypeScript checks and both production builds passed.

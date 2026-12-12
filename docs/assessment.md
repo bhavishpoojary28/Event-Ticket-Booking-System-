@@ -13,7 +13,8 @@
 | No overselling | Two concurrent requests for the last two seats produce one success | PASS |
 | Booking transaction rollback after a forced insert failure | Forced MongoDB validation failure leaves both inventory and booking count unchanged | PASS |
 | Booking list and cancellation | Ownership, past limit, concurrent duplicate cancellation, exact restoration | PASS |
-| Admin seat additions | Positive addition, invalid count, authorization and browser update | PASS |
+| Admin seat additions | Positive addition, invalid counts, authorization, total capacity cap, exact restoration after cancellation | PASS |
+| Editorial imagery | Five local WebP categories, broken custom URL fallback, admin image URL create and clear | PASS |
 | SPA authentication and authorities | Browser registration, login, reload, sign-out, customer nav, admin access | PASS |
 | Responsive UI and admission ticket | Desktop and 390px Chrome run and screenshot review | PASS |
 | Keyboard navigation and reduced motion | Chrome keyboard event navigation and reduced-motion browser context; full assistive-technology audit pending | PASS |
