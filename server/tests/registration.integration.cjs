@@ -88,6 +88,25 @@ async function verifyRegistration() {
     assert.deepEqual(cancellations.map(result => result.status).sort(), [200, 409]);
     const restored = await request(app).get("/api/events").set("Authorization", owner);
     assert.equal(restored.body.events.find(item => item.code === "DOOR-RACE").availableSeats, 2);
+    const listPath = "/api/events/search?name=percussion&venue=foundry&category=concert&minPriceMinor=45000&maxPriceMinor=45000";
+    const search = await request(app).get(listPath).set("Authorization", owner);
+    assert.equal(search.status, 200);
+    assert.equal(search.body.events.length, 2);
+    const eventPath = `/api/events/${index.body.event.id}`;
+    assert.equal((await request(app).put(eventPath).set("Authorization", adminAuth).send({ code: event.code })).status, 409);
+    assert.equal((await request(app).put(eventPath).set("Authorization", adminAuth).send({ priceMinor: 50000 })).status, 200);
+    const unchanged = await request(app).get("/api/bookings/me").set("Authorization", owner);
+    assert.equal(unchanged.body.bookings[0].totalMinor, 90000);
+    assert.equal((await request(app).post(`${eventPath}/add-seats`).set("Authorization", authorization).send({ seats: 1 })).status, 403);
+    assert.equal((await request(app).post(`${eventPath}/add-seats`).set("Authorization", adminAuth).send({ seats: -1 })).status, 400);
+    const expanded = await request(app).post(`${eventPath}/add-seats`).set("Authorization", adminAuth).send({ seats: 3 });
+    assert.equal(expanded.status, 200);
+    assert.equal(expanded.body.event.availableSeats, 5);
+    assert.equal((await request(app).delete(eventPath).set("Authorization", adminAuth)).status, 204);
+    const afterDelete = await request(app).get("/api/events").set("Authorization", owner);
+    assert.equal(afterDelete.body.events.some(item => item.code === "DOOR-RACE"), false);
+    const history = await request(app).get("/api/bookings/me").set("Authorization", owner);
+    assert.equal(history.body.bookings[0].event.code, "DOOR-RACE");
   } finally {
     await mongoose.disconnect();
     await replica.stop();
@@ -98,6 +117,7 @@ verifyRegistration().catch(error => {
   console.error(error);
   process.exitCode = 1;
 });
+
 
 
 
