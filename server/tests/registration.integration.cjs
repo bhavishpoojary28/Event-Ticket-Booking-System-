@@ -37,6 +37,30 @@ async function verifyRegistration() {
     const invalid = await request(app).post("/api/auth/login").send({ ...credentials, password: "wrong-password" });
     assert.equal(invalid.status, 401);
     assert.equal(invalid.body.error.code, "INVALID_CREDENTIALS");
+    const customerAuth = `Bearer ${login.body.token}`;
+    await users.updateOne({ email }, { $set: { role: "admin" } });
+    const adminAuth = customerAuth;
+    const event = {
+      code: "DOOR-01", name: "Night of Percussion", venue: "Foundry Hall", category: "Concert",
+      startsAt: new Date(Date.now() + 86400000).toISOString(), priceMinor: 45000, availableSeats: 12,
+    };
+    const noAuth = await request(app).get("/api/events");
+    assert.equal(noAuth.status, 401);
+    const second = { name: "Sam Rao", email: "sam@example.com", password: "example-password" };
+    assert.equal((await request(app).post("/api/auth/register").send(second)).status, 201);
+    const customer = await request(app).post("/api/auth/login").send(second);
+    const denied = await request(app).post("/api/events").set("Authorization", `Bearer ${customer.body.token}`).send(event);
+    assert.equal(denied.status, 403);
+    const created = await request(app).post("/api/events").set("Authorization", adminAuth).send(event);
+    assert.equal(created.status, 201);
+    assert.equal(created.body.event.availableSeats, 12);
+    const duplicateEvent = await request(app).post("/api/events").set("Authorization", adminAuth).send(event);
+    assert.equal(duplicateEvent.status, 409);
+    const past = { ...event, code: "DOOR-OLD", startsAt: "2000-01-01T00:00:00.000Z" };
+    assert.equal((await request(app).post("/api/events").set("Authorization", adminAuth).send(past)).status, 201);
+    const upcoming = await request(app).get("/api/events").set("Authorization", customerAuth);
+    assert.equal(upcoming.status, 200);
+    assert.deepEqual(upcoming.body.events.map(item => item.code), ["DOOR-01"]);
   } finally {
     await mongoose.disconnect();
     await replica.stop();
@@ -47,4 +71,5 @@ verifyRegistration().catch(error => {
   console.error(error);
   process.exitCode = 1;
 });
+
 
