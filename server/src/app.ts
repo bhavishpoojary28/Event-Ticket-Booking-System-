@@ -3,6 +3,7 @@ import helmet from "helmet";
 import cors from "cors";
 import { authRouter } from "./auth-router";
 import { createLoginRouter } from "./login-router";
+import { createEventsRouter } from "./events-router";
 
 const handleError: ErrorRequestHandler = (error, _req, res, next) => {
   if (res.headersSent) {
@@ -31,11 +32,13 @@ export function createApp(options: { clientOrigin?: string; jwtSecret?: string }
   if (options.clientOrigin) app.use(cors({ origin: options.clientOrigin }));
   app.use(express.json({ limit: "32kb" }));
   app.use("/api/auth", authRouter, createLoginRouter(options.jwtSecret));
+  app.use("/api/events", createEventsRouter(options.jwtSecret));
   app.use((_req, res) => {
     res.status(404).json({ error: { code: "NOT_FOUND", message: "Endpoint not found." } });
   });
   app.use(handleError);
   return app;
 }
+
 
 
