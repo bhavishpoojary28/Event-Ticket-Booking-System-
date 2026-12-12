@@ -61,6 +61,33 @@ async function verifyRegistration() {
     const upcoming = await request(app).get("/api/events").set("Authorization", customerAuth);
     assert.equal(upcoming.status, 200);
     assert.deepEqual(upcoming.body.events.map(item => item.code), ["DOOR-01"]);
+    const index = await request(app).post("/api/events").set("Authorization", adminAuth).send({
+      ...event, code: "DOOR-RACE", availableSeats: 2,
+    });
+    assert.equal(index.status, 201);
+    const url = `/api/events/${index.body.event.id}/book`;
+    const authorization = `Bearer ${customer.body.token}`;
+    const invalidQuantity = await request(app).post(url).set("Authorization", authorization).send({ tickets: 0 });
+    assert.equal(invalidQuantity.status, 400);
+    const bookings = await Promise.all([authorization, adminAuth].map(token =>
+      request(app).post(url).set("Authorization", token).send({ tickets: 2 }),
+    ));
+    assert.deepEqual(bookings.map(result => result.status).sort(), [201, 409]);
+    const winner = bookings.findIndex(result => result.status === 201);
+    const owner = [authorization, adminAuth][winner];
+    const stranger = [adminAuth, authorization][winner];
+    const booking = bookings[winner].body.booking;
+    assert.equal(booking.totalMinor, 90000);
+    assert.equal(booking.status, "confirmed");
+    const listing = await request(app).get("/api/bookings/me").set("Authorization", owner);
+    assert.equal(listing.status, 200);
+    assert.equal(listing.body.bookings[0].id, booking.id);
+    const cancel = `/api/bookings/${booking.id}/cancel`;
+    assert.equal((await request(app).post(cancel).set("Authorization", stranger)).status, 404);
+    const cancellations = await Promise.all([1, 2].map(() => request(app).post(cancel).set("Authorization", owner)));
+    assert.deepEqual(cancellations.map(result => result.status).sort(), [200, 409]);
+    const restored = await request(app).get("/api/events").set("Authorization", owner);
+    assert.equal(restored.body.events.find(item => item.code === "DOOR-RACE").availableSeats, 2);
   } finally {
     await mongoose.disconnect();
     await replica.stop();
@@ -71,5 +98,6 @@ verifyRegistration().catch(error => {
   console.error(error);
   process.exitCode = 1;
 });
+
 
 
