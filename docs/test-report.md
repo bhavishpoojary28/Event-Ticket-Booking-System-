@@ -1,16 +1,21 @@
-﻿# Test report
+﻿# Executed test report
 
-| Check | Result |
+| Check | Observed result |
 | --- | --- |
-| Invalid registration, initial Red | 1 failure, expected HTTP 400 and received 404 |
-| Invalid registration, Green and Refactor | 1 pass in each execution |
-| Ticket quantity, Red | 9 failures, validator module absent |
-| HTTP errors and headers, Red | 2 failures, expected structured error body absent |
-| Database-independent backend suites, latest Green | 3 suites, 12 passed |
-| Client TypeScript and Vite production build | Passed after dependency installation |
-| MongoDB integration | NOT VERIFIED |
-| Browser, screenshots and deployment | NOT VERIFIED |
+| Registration validation Red | HTTP 404 where 400 was expected |
+| Ticket count Red | Nine cases failed before the validator existed |
+| Startup Red | Original code reached the blocked network guard in all three cases |
+| Persistent registration Red | HTTP 501 where 201 was expected |
+| Login and protected event creation Red | HTTP 404 where the required routes were expected |
+| Booking and event administration Red | HTTP 404 before their handlers existed |
+| Latest complete backend suite | 6 suites, 18 passed, including the multi-step replica-set scenario |
+| Native V8 coverage | 72.61% lines, 72.61% statements, 73.57% branches, 69.86% functions |
+| Lint and type checking | Passed locally |
+| Frontend production build | Passed locally |
+| Chrome desktop and mobile flow | Passed registration, login, filters, sold-out control, booking, cancellation, reload, keyboard navigation, logout, admin create/edit/delete and seat addition |
+| Production dependency audits | Root and client each reported zero vulnerabilities with dev dependencies omitted |
+| Deployment and hosted CI | NOT VERIFIED |
 
-## Startup verification
+The startup suite runs against a child process with a fixed environment, dummy local address, explicit network guards and a hard timeout. It opens no API listener or database connection. Its initial four-second limit timed out locally. A bounded 20-second rerun established the intended Red and the corrected Green.
 
-The initial child-process timeout was 4 seconds, which was insufficient on this workstation. I reran the baseline with a 20-second child-process limit. All 3 baseline checks failed because startup reached the blocked connection. The corrected code passed all 3 checks and all 17 database-independent tests. The test child receives an explicit environment and blocks both Mongoose connection and Express listener creation.
+MongoDB 8.0.12 ran as a temporary replica set. The driver handshake failed in the Jest VM, so Jest launches the integration scenario through a bounded native Node process. Coverage includes that process. No external database credentials were used.

@@ -1,37 +1,105 @@
 ﻿# Doorline
 
-Doorline is an event ticketing application for the Incubyte Software Craftsperson Apprentice assessment. The current milestone includes registration validation, ticket quantity validation, structured API errors, and a responsive registration interface.
+Doorline is a full-stack event ticketing application built for the Incubyte Software Craftsperson Apprentice assessment. Customers can discover upcoming events, book seats, receive a digital admission ticket, and cancel eligible bookings. Administrators manage events and inventory through a protected dashboard.
 
-## Development
+## Screenshots
 
-Use Node.js 24 and npm. Install the locked dependencies and build both projects.
+These captures use the production frontend build and real API responses from an isolated demo database.
+
+![Desktop event discovery](docs/screenshots/discovery.png)
+![Confirmed admission ticket](docs/screenshots/confirmation.png)
+![Mobile event discovery](docs/screenshots/mobile.png)
+
+## Local setup
+
+Use Node.js 24, npm, and a MongoDB replica set or Atlas project for normal application runs. The integration suite uses a temporary MongoDB replica set on loopback with a separate data directory. Its first run may download MongoDB 8.0.12.
 
 ```sh
 npm ci
-npm run build
 npm ci --prefix client
-npm run build --prefix client
+npm run build
 ```
 
-The development UI runs with `npm run dev --prefix client`. Its Vite proxy forwards API traffic to localhost:3001. To run the API, copy .env.example to .env, provide a replica-set MONGODB_URI, and generate a JWT_SECRET with at least 32 bytes. Keep CLIENT_ORIGIN as a plain HTTP(S) origin such as http://localhost:5173. Run npm run build followed by npm start.
+Copy `.env.example` to `.env` at the repository root. Set `MONGODB_URI` to a transaction-capable connection string and generate a random JWT signing secret, for example with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Keep the resulting secret in your local environment or hosting secret store.
 
-## Architecture
+| Variable | Purpose |
+| --- | --- |
+| `MONGODB_URI` | MongoDB replica-set or Atlas connection string |
+| `JWT_SECRET` | Private signing secret of at least 32 bytes |
+| `PORT` | API listener port, defaults to 3001 |
+| `CLIENT_ORIGIN` | Plain browser origin, defaults to `http://localhost:5173` |
+| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Used only by the administrator provisioning command |
+| `VITE_API_URL` | Backend origin for separately hosted deployments. Local Vite proxies API requests to port 3001. |
 
-The React/Vite client owns form state and navigation. Express mounts the authentication router behind shared JSON parsing, safe API error handling and Helmet headers. The test runner compiles TypeScript first and exercises the resulting Express app over HTTP through Supertest.
+Run `npm start` for the API and `npm run dev --prefix client` in another terminal for the frontend. Open the local URL printed by Vite.
 
-The planned MongoDB replica set provides the transactions required to change seats and create or cancel bookings together. Prices will use integer minor units. Booking totals will use the price recorded at purchase.
+### Administrator setup
 
-## Verified results
+Set the `ADMIN_*` variables in your shell or ignored `.env`, then run `npm run seed:admin` after building. Use a dedicated email. Provisioning leaves an existing administrator's password intact and refuses to promote an existing customer. Remove `ADMIN_PASSWORD` from your environment after provisioning. Sign in through the usual form and open **Admin**.
 
-The five database-independent Jest suites passed 17 tests. The frontend production build and TypeScript checks passed. The MongoDB-backed suite is a separate verification milestone.
+## REST API
 
-See [assessment traceability](docs/assessment.md) and [interview notes](docs/interview.md).
+Protected endpoints accept `Authorization: Bearer <token>`. Failures use `{ "error": { "code": "...", "message": "..." } }`.
+
+| Method and path | Access | Request or result |
+| --- | --- | --- |
+| POST /api/auth/register | Public | `name`, `email`, `password`. Creates a customer. |
+| POST /api/auth/login | Public | `email`, `password`. Returns a user and token. |
+| POST /api/events | Admin | `code`, `name`, `venue`, `category`, `startsAt`, `priceMinor`, `availableSeats`. |
+| GET /api/events | Signed in | Active upcoming events, sorted by start time. |
+| GET /api/events/search | Signed in | `q`, `name`, `venue`, `category`, `from`, `to`, `minPriceMinor`, `maxPriceMinor`. |
+| PUT /api/events/:id | Admin | Partial event details. Change inventory through seat additions. |
+| DELETE /api/events/:id | Admin | Archives an event, subject to the active-booking rule. |
+| POST /api/events/:id/book | Signed in | `{ "tickets": 2 }`. Returns a persisted booking. |
+| POST /api/events/:id/add-seats | Admin | `{ "seats": 50 }`. Returns updated availability. |
+| GET /api/bookings/me | Signed in | Bookings owned by the authenticated account. |
+| POST /api/bookings/:id/cancel | Owner | Cancels a confirmed booking before event start and returns its seats. |
+
+Use ISO 8601 timestamps with an offset or UTC suffix. Prices are integer paise. Search filters are inclusive at the requested bounds and restricted to upcoming events. Email addresses and event codes are normalized before storage and have unique indexes.
+
+## Architecture and database
+
+- `client/src` contains React routes, the fetch client, the customer screens, the admin UI and Tailwind-backed styles.
+- `server/src` contains the Express app factory, HTTP startup, auth, events and booking modules, and Mongoose models.
+- `server/tests` contains Jest checks and the Supertest replica-set integration scenario.
+- `scripts/browser-smoke.cjs` runs the production frontend, API and temporary database together.
+- `docs` contains evidence, screenshots, traceability and interview notes.
+
+A **User** stores a normalized email, name, bcrypt hash, role and timestamps. An **Event** stores a unique code, event metadata, start time, unit price, seat availability and archival time. A **Booking** references the owner and event and records quantity, unit price at purchase, total, timestamps and status.
+
+Booking uses a conditional database write to reserve available seats only for upcoming, active events. The booking insert shares the transaction, so a failed insert rolls back the seat change. Cancellation changes a confirmed booking to cancelled and restores seats in one transaction. Concurrent attempts use MongoDB's transaction retry behavior and the status condition. Archiving updates the event in a transaction and rejects an upcoming event with confirmed bookings. The event record remains readable from historical bookings.
+
+### Security and trade-offs
+
+JWTs expire after one hour. The server verifies signature, issuer, audience and account identity. Admin permissions come from the stored user role on each request. Passwords are bcrypt-hashed, public registration always creates customers, and responses omit password hashes. The API uses field validation, literal search expressions, Helmet, origin-specific CORS, JSON body limits and an authentication rate limit. The rate limiter is process-local. The SPA persists its bearer token in tab-scoped storage, so preventing script injection remains important.
+
+Availability and time are rechecked by the API when the user submits. Event metadata can change after purchase, while price and quantity are preserved in the booking. An event code stays reserved even after archival. The API does not process payments.
+
+## Tests and delivery
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run test:coverage
+npm run build --prefix client
+npm run test:browser
+```
+
+The browser suite requires local Chrome and uses an isolated replica set. It captures demo screenshots and closes all resources after completion.
+
+The latest complete backend run passed **18 tests in six suites**. Combined native V8 coverage measured **72.61% lines** and **73.57% branches**. Browser flows passed on desktop and a 390px mobile viewport. See the [executed test report](docs/test-report.md) and [official requirement traceability](docs/assessment.md).
+
+The Git history records separate verified changes for Red and Green, with refactoring commits when warranted. Red entries record a missing route or behavior first, followed by the implementation and the passing result. The test report records setup failures separately from expected behavior failures.
+
+For Vercel, set the project root to `client`, use its Vite preset and set `VITE_API_URL`. For a separate API host, use the repo root, Node 24, `npm ci && npm run build` and `npm start`. Supply the production MongoDB URI, signing secret, and exact client origin through the host's environment settings. The workflow in `.github/workflows/verify.yml` runs checks and uploads coverage. Hosted CI and deployment require a connected remote and remain unverified.
 
 ## My AI Usage
 
-Codex inspected the official assessment, generated initial tests and application code, ran the tests before and after implementation, and recorded the results in separate commits. It also scaffolded the Doorline registration interface and verified its production build.
+I used Codex to interpret the assessment, write initial tests and application code, debug environment and integration issues, execute checks, create screenshots and draft documentation. Each AI-assisted commit has a Codex co-author trailer. Development used genuine failing tests before implementation, including registration, login, event access and concurrent booking.
 
-The initial frontend build ran before Vite finished installing and failed on the missing type definitions. The repeated build after installation passed. Database verification required a separate MongoDB server download.
+AI made it quicker to explore the UI and backend structure, but its suggestions still needed execution and review. The first startup test used a timeout that proved too short. The MongoDB driver also failed to complete its handshake inside Jest's VM, while the same driver connected from native Node. The startup tests were rerun against the original and corrected code, and the integration check now runs in a bounded child process.
 
-Candidate reflection pending. Review the tests, identify the decisions you agree with or would change, and describe your own review and understanding in your words. Add complete Codex and ChatGPT conversation exports or public share links under prompts/ before submitting.
+Candidate reflection pending. Review and personalise this section with your own assessment of the implementation, the decisions you would defend or change, and what you personally verified. Include the tools used in your ChatGPT planning session as applicable. The candidate is responsible for the submitted implementation and for checking the accuracy of this reflection.
 
+Preserve complete Codex and ChatGPT assessment conversations under `prompts/` using original exports or public full-conversation links. Follow the assessment's limited redaction rules. The current session's final messages and the separate ChatGPT planning conversation must be included before the submission bundle is final.
