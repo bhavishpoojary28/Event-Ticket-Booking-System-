@@ -23,4 +23,3 @@
 | Candidate AI reflection | Candidate review and personal reflection pending | NOT VERIFIED |
 | Hosted CI and deployed application | Local workflow commands passed; hosted runs pending | NOT VERIFIED |
 | Submission link or final bundle | Local review bundle verified. Final submission requires histories and candidate reflection | NOT VERIFIED |
-

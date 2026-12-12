@@ -103,4 +103,3 @@ AI made it quicker to explore the UI and backend structure, but its suggestions 
 Candidate reflection pending. Review and personalise this section with your own assessment of the implementation, the decisions you would defend or change, and what you personally verified. Include the tools used in your ChatGPT planning session as applicable. The candidate is responsible for the submitted implementation and for checking the accuracy of this reflection.
 
 Preserve complete Codex and ChatGPT assessment conversations under `prompts/` using original exports or public full-conversation links. Follow the assessment's limited redaction rules. The current session's final messages and the separate ChatGPT planning conversation must be included before the submission bundle is final.
-
