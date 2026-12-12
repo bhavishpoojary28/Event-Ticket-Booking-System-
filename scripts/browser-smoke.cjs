@@ -42,6 +42,33 @@ async function filterAndVerifyPhoto(page, category, title) {
   await verifyEventPhoto(page, category, title);
 }
 
+async function verifyBookingDeadline(browser, url, session, startsAt) {
+  const start = startsAt.getTime();
+  for (const timezoneId of ["Asia/Kolkata", "America/Los_Angeles"]) {
+    const page = await browser.newPage({ timezoneId });
+    try {
+      await page.addInitScript(session => sessionStorage.setItem("doorline-session", session), session);
+      await page.clock.install({ time: new Date(start - 10_000) });
+      await page.clock.pauseAt(new Date(start - 1));
+      await page.goto(url);
+      const card = eventCard(page, "After Hours: Live Percussion");
+      const book = card.getByRole("button", { name: "Book", exact: true });
+      await book.waitFor();
+      assert.ok([timezoneId, "Asia/Calcutta"].includes(await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone)));
+      assert.equal(await page.evaluate(() => Date.now()), start - 1);
+      assert.equal(await book.isEnabled(), true, "Book must be enabled 1ms before start");
+
+      await page.clock.runFor(1);
+      assert.equal(await page.evaluate(() => Date.now()), start);
+      await card.getByRole("button", { name: "Book", exact: true, disabled: true }).waitFor({ timeout: 4000 })
+        .catch(() => assert.fail(`Book stayed enabled at the event start in ${timezoneId}`));
+      await page.clock.runFor(1);
+      assert.equal(await book.isDisabled(), true, "Book must remain disabled after start");
+      console.log(`Booking deadline verified in ${timezoneId} at 1ms before, exactly at and 1ms after start.`);
+    } finally { await page.close(); }
+  }
+}
+
 async function main() {
   const replica = await MongoMemoryReplSet.create({
     binary: { version: "8.0.12", downloadDir: "node_modules/.cache/mongodb" }, replSet: { count: 1 },
@@ -100,6 +127,9 @@ async function main() {
     await desktop.getByRole("button", { name: "Sign in" }).click();
     const discovery = desktop.getByRole("heading", { name: "Upcoming events." });
     await discovery.waitFor();
+    const session = await desktop.evaluate(() => sessionStorage.getItem("doorline-session"));
+    const deadlineEvent = await Event.findOne({ code: "LISTEN-24" }).orFail();
+    await verifyBookingDeadline(browser, url, session, deadlineEvent.startsAt);
     await desktop.getByText("A Room for Light").waitFor();
     assert.equal(await eventCard(desktop, "The Long Interval").getByRole("button", { name: "Book" }).isDisabled(), true);
     await verifyDiscoveryPhotos(desktop);
