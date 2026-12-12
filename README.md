@@ -1,5 +1,18 @@
 ﻿# Doorline
 
+## Demo Access
+
+**[Open Doorline](https://client-beige-xi-94.vercel.app) · [Sign in](https://client-beige-xi-94.vercel.app/login)**
+
+| Account | How to access |
+| --- | --- |
+| Administrator | Sign in as `doorline-admin@example.com`. Request the demo password directly from the candidate through the private Incubyte assessment channel. |
+| Customer | [Create a customer account](https://client-beige-xi-94.vercel.app/register) to browse events, book tickets and cancel eligible bookings. |
+
+After signing in as an administrator, select **Admin** to manage events and seats. Please keep the demo password out of public issues, comments and screenshots.
+
+## About Doorline
+
 Doorline is a full-stack event ticketing application built for the Incubyte Software Craftsperson Apprentice assessment. Customers can discover upcoming events, book seats, receive a digital admission ticket, and cancel eligible bookings. Administrators manage events and inventory through a protected dashboard.
 
 ## Screenshots
@@ -35,9 +48,45 @@ Copy `.env.example` to `.env` at the repository root. Set `MONGODB_URI` to a tra
 
 Run `npm start` for the API and `npm run dev --prefix client` in another terminal for the frontend. Open the local URL printed by Vite.
 
-### Administrator setup
+### Administrator login
 
-Set the `ADMIN_*` variables in your shell or ignored `.env`, then run `npm run seed:admin` after building. Use a dedicated email. Provisioning leaves an existing administrator's password intact and refuses to promote an existing customer. Remove `ADMIN_PASSWORD` from your environment after provisioning. Sign in through the usual form and open **Admin**.
+Open [Doorline sign-in](https://client-beige-xi-94.vercel.app/login) or [local sign-in](http://localhost:5173/login). Administrators and customers use the same form. Only administrators see **Admin** in the navigation.
+
+| Sign-in field | What to enter |
+| --- | --- |
+| Email address | The `ADMIN_EMAIL` used during setup, such as `admin@example.test` for a local demo |
+| Password | The password chosen for `ADMIN_PASSWORD` when the account was created |
+
+There is no default administrator password. Keep the password private and share reviewer credentials separately.
+
+![Doorline sign-in form](docs/screenshots/authentication.png)
+
+#### Create the first administrator
+
+1. After building the backend, set `MONGODB_URI` in the ignored root `.env` to the same database the target API uses. For the hosted website, use the production Atlas database.
+2. Set `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` in that file. Choose a dedicated email and a unique password of at least 12 characters and at most 72 UTF-8 bytes.
+3. Run `npm run seed:admin` from the repository root. Remove `ADMIN_PASSWORD` from the file afterward.
+4. Sign out of any customer session, sign in with the administrator credentials and open **Admin**.
+
+Running the command again keeps the existing administrator password. It cannot reset a password or promote a customer account.
+
+![Administrator dashboard showing event management and seat controls](docs/screenshots/admin.png)
+
+### Add an event with an image
+
+Choose **Admin → Create event**, enter the event details and a future start time, then select **Save**. Open **Events** to see the card. An empty database shows no cards, even when all image files are available.
+
+Leave **Image URL (optional)** blank to use a built-in image, or supply a direct HTTPS image URL. If the custom image fails to load, Doorline tries the category image and then the default.
+
+#### Optional demo events on Atlas
+
+After building the backend, run `.\scripts\seed-events.ps1` from the repository root in PowerShell. Enter the Atlas URI for the `doorline` database at the hidden prompt. The script requires a unique index on event codes. It adds up to eight upcoming Bengaluru events in one transaction and skips existing codes or names, including archived events. It leaves customers, bookings and existing seat counts unchanged. Refresh **Events** after the import.
+
+| Concert | Exhibition | Technology Conference | Comedy |
+| --- | --- | --- | --- |
+| ![Live percussion](client/public/event-photos/concert.webp) | ![Gallery](client/public/event-photos/exhibition.webp) | ![Conference stage](client/public/event-photos/conference.webp) | ![Comedy stage](client/public/event-photos/comedy.webp) |
+| **Theatre** | **Sports** | **Workshop** | **Community (default)** |
+| ![Theatre performance](client/public/event-photos/culture.webp) | ![Football match](client/public/event-photos/sports.webp) | ![Printmaking](client/public/event-photos/workshop.webp) | ![Community gathering](client/public/event-photos/default.webp) |
 
 ## REST API
 
@@ -94,7 +143,7 @@ The latest complete backend run passed **18 tests in six suites**. Combined nati
 
 The Git history records separate verified changes for Red and Green, with refactoring commits when warranted. Red entries record a missing route or behavior first, followed by the implementation and the passing result. The test report records setup failures separately from expected behavior failures.
 
-For Vercel, set the project root to `client`, use its Vite preset and set `VITE_API_URL`. For a separate API host, use the repo root, Node 24, `npm ci && npm run build` and `npm start`. Supply the production MongoDB URI, signing secret, and exact client origin through the host's environment settings. The workflow in `.github/workflows/verify.yml` runs checks and uploads coverage. Hosted CI and deployment require a connected remote and remain unverified.
+The [live frontend](https://client-beige-xi-94.vercel.app) uses Vercel's Vite preset with `client` as its root and `VITE_API_URL=https://doorline-backend.vercel.app`. The backend uses the Express preset, repository root, Node 24 and the default build and output settings. The root `index.ts` exports the Express app. Set `MONGODB_URI`, `JWT_SECRET` and the exact `CLIENT_ORIGIN` privately in the backend project. The workflow in `.github/workflows/verify.yml` runs checks and uploads coverage.
 
 ## My AI Usage
 
