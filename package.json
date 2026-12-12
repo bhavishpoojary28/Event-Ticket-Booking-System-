@@ -2,16 +2,17 @@
   "name": "incubyte",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "index.ts",
+  "engines": { "node": "24.x" },
   "directories": {
     "doc": "docs"
   },
   "scripts": {
     "test": "npm run build && jest --runInBand",
-    "build": "tsc",
+    "build": "tsc -p server",
     "start": "node --env-file-if-exists=.env dist/server/server.js",
     "seed:admin": "node --env-file-if-exists=.env dist/server/seed-admin.js",
-    "lint": "eslint server/src client/src client/vite.config.ts",
+    "lint": "eslint index.ts server/src client/src client/vite.config.ts",
     "typecheck": "tsc --noEmit && npm --prefix client exec -- tsc --noEmit -p client/tsconfig.json",
     "test:coverage": "npm run build && c8 --include=dist/server/**/*.js --all --reporter=text --reporter=lcov --reporter=json-summary jest --runInBand",
     "test:browser": "npm run build && npm run build --prefix client && node scripts/browser-smoke.cjs"

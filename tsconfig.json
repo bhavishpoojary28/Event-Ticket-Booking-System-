@@ -5,9 +5,9 @@
     "module": "Node16",
     "strict": true,
     "esModuleInterop": true,
-    "rootDir": "server/src",
-    "outDir": "dist/server"
+    "rootDir": ".",
+    "outDir": "dist"
   },
-  "include": ["server/src/**/*.ts"]
+  "include": ["index.ts", "server/src/**/*.ts"]
 }
 

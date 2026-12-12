@@ -33,12 +33,26 @@ const handleError: ErrorRequestHandler = (error, _req, res, next) => {
   res.status(500).json({ error: { code: "INTERNAL_ERROR", message: "Something went wrong." } });
 };
 
-export function createApp(options: { clientOrigin?: string; jwtSecret?: string } = {}) {
-  const app = express();
+export function createApp(options: {
+  clientOrigin?: string;
+  jwtSecret?: string;
+  ensureDatabase?: () => Promise<void>;
+} = {}, app = express()) {
   app.disable("x-powered-by");
   app.use(helmet());
   if (options.clientOrigin) app.use(cors({ origin: options.clientOrigin }));
   app.use(express.json({ limit: "32kb" }));
+  const { ensureDatabase } = options;
+  if (ensureDatabase) {
+    app.use("/api", async (_req, _res, next) => {
+      try {
+        await ensureDatabase();
+      } catch {
+        throw new ApiError(503, "DATABASE_UNAVAILABLE", "Database unavailable. Please try again.");
+      }
+      next();
+    });
+  }
   app.use("/api/auth", rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 40,
