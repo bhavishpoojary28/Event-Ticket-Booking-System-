@@ -27,7 +27,7 @@ async function start() {
     throw new Error("Doorline requires a MongoDB deployment that supports transactions.");
   }
 
-  const server = createApp({ clientOrigin: origin }).listen(port, () => console.log(`Doorline API listening on port ${port}`));
+  const server = createApp({ clientOrigin: origin, jwtSecret }).listen(port, () => console.log(`Doorline API listening on port ${port}`));
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
     process.once(signal, () => {
       server.close(() => void mongoose.disconnect());
@@ -41,5 +41,6 @@ start().catch(async (error: unknown) => {
   process.exitCode = 1;
   await mongoose.disconnect();
 });
+
 
 

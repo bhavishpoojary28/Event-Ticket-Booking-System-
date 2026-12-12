@@ -2,6 +2,7 @@ import express, { type ErrorRequestHandler } from "express";
 import helmet from "helmet";
 import cors from "cors";
 import { authRouter } from "./auth-router";
+import { createLoginRouter } from "./login-router";
 
 const handleError: ErrorRequestHandler = (error, _req, res, next) => {
   if (res.headersSent) {
@@ -23,17 +24,18 @@ const handleError: ErrorRequestHandler = (error, _req, res, next) => {
   res.status(500).json({ error: { code: "INTERNAL_ERROR", message: "Something went wrong." } });
 };
 
-export function createApp(options: { clientOrigin?: string } = {}) {
+export function createApp(options: { clientOrigin?: string; jwtSecret?: string } = {}) {
   const app = express();
   app.disable("x-powered-by");
   app.use(helmet());
   if (options.clientOrigin) app.use(cors({ origin: options.clientOrigin }));
   app.use(express.json({ limit: "32kb" }));
-  app.use("/api/auth", authRouter);
+  app.use("/api/auth", authRouter, createLoginRouter(options.jwtSecret));
   app.use((_req, res) => {
     res.status(404).json({ error: { code: "NOT_FOUND", message: "Endpoint not found." } });
   });
   app.use(handleError);
   return app;
 }
+
 
