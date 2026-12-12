@@ -117,6 +117,29 @@ async function verifyRegistration() {
     });
     assert.equal((await request(app).get("/api/events").set("Authorization", `Bearer ${expiredToken}`)).status, 401);
 
+    const eventDate = new Date(event.startsAt);
+    const range = new URLSearchParams({ from: eventDate.toISOString(), to: eventDate.toISOString() });
+    const dateMatch = await request(app).get(`/api/events/search?${range}`).set("Authorization", owner);
+    assert.equal(dateMatch.status, 200);
+    assert.deepEqual(dateMatch.body.events.map(item => item.code), ["DOOR-01"]);
+
+    const database = mongoose.connection.db;
+    const inventory = database.collection("events");
+    const receipts = database.collection("bookings");
+    const oldCount = await receipts.countDocuments();
+    const { availableSeats } = await inventory.findOne({ code: event.code });
+    await database.command({ collMod: "bookings", validator: {
+      $jsonSchema: { required: ["deliberately_missing_test_field"] },
+    } });
+    try {
+      const rolledBack = await request(app).post(`/api/events/${created.body.event.id}/book`)
+        .set("Authorization", authorization).send({ tickets: 1 });
+      assert.equal(rolledBack.status, 500);
+      assert.equal((await inventory.findOne({ code: event.code })).availableSeats, availableSeats);
+      assert.equal(await receipts.countDocuments(), oldCount);
+    } finally {
+      await database.command({ collMod: "bookings", validator: {} });
+    }
     for (const tickets of [-1, 1.5, "2", null]) {
       const rejected = await request(app).post(`/api/events/${created.body.event.id}/book`).set("Authorization", authorization).send({ tickets });
       assert.equal(rejected.status, 400);
@@ -146,6 +169,7 @@ verifyRegistration().catch(error => {
   console.error(error);
   process.exitCode = 1;
 });
+
 
 
 

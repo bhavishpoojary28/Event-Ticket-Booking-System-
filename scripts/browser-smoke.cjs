@@ -1,13 +1,13 @@
 ﻿const assert = require("node:assert/strict");
 const { resolve } = require("node:path");
-const bcrypt = require("bcrypt");
+const { execFileSync } = require("node:child_process");
 const express = require("express");
 const mongoose = require("mongoose");
 const { MongoMemoryReplSet } = require("mongodb-memory-server-core");
 const { chromium } = require("playwright-core");
 const { createApp } = require("../dist/server/app");
 const { Event } = require("../dist/server/event");
-const { User } = require("../dist/server/user");
+
 
 async function main() {
   const replica = await MongoMemoryReplSet.create({
@@ -21,7 +21,17 @@ async function main() {
       { code: "GALLERY-15", name: "A Room for Light", venue: "Fieldwork Gallery, Bengaluru", category: "Exhibition", startsAt: new Date(Date.now() + 7 * 86400000), priceMinor: 45000, availableSeats: 18 },
       { code: "SCRIPT-08", name: "The Long Interval", venue: "Main Stage, Bengaluru", category: "Theatre", startsAt: new Date(Date.now() + 10 * 86400000), priceMinor: 80000, availableSeats: 0 },
     ]);
-    await User.create({ name: "Doorline Browser Admin", email: "admin@example.test", passwordHash: await bcrypt.hash("isolated-test-password", 12), role: "admin" });
+    execFileSync(process.execPath, [resolve("dist/server/seed-admin.js")], {
+      env: {
+        ...(process.env.SystemRoot && { SystemRoot: process.env.SystemRoot }),
+        MONGODB_URI: replica.getUri("doorline_browser_test"),
+        ADMIN_NAME: "Doorline Browser Admin",
+        ADMIN_EMAIL: "admin@example.test",
+        ADMIN_PASSWORD: "isolated-test-password",
+      },
+      timeout: 20000,
+      windowsHide: true,
+    });
 
     const site = express();
     const api = createApp({ jwtSecret: "isolated-test-signing-secret-at-least-32-bytes" });
@@ -65,6 +75,8 @@ async function main() {
     await desktop.getByText("2 tickets", { exact: true }).waitFor();
     await desktop.screenshot({ path: "docs/screenshots/confirmation.png", fullPage: true, animations: "disabled" });
     await desktop.getByRole("button", { name: "Close" }).click();
+    await desktop.getByRole("button", { name: "Reset", exact: true }).click();
+    await desktop.getByText("A Room for Light").waitFor();
     await desktop.getByRole("link", { name: "My bookings" }).click();
     await desktop.getByRole("button", { name: "Cancel booking" }).click();
     await desktop.getByRole("button", { name: "Confirm cancellation" }).click();
@@ -129,5 +141,6 @@ async function main() {
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });
+
 
 
