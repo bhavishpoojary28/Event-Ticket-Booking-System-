@@ -62,6 +62,34 @@ function EventCard({ event, featured, book }: { event: EventItem; featured: bool
   </li>;
 }
 
+const MAX_TIMER_DELAY = 2_147_483_647;
+
+function useBookingDeadline(deadline: number) {
+  const [, refresh] = useState(0);
+
+  useEffect(() => {
+    if (!Number.isFinite(deadline)) return;
+    let timer: number | undefined;
+
+    function schedule() {
+      window.clearTimeout(timer);
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) {
+        refresh(version => version + 1);
+      } else {
+        timer = window.setTimeout(schedule, Math.min(remaining, MAX_TIMER_DELAY));
+      }
+    }
+
+    schedule();
+    document.addEventListener("visibilitychange", schedule);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", schedule);
+    };
+  }, [deadline]);
+}
+
 export function Discovery({ token }: { token: string }) {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [query, setQuery] = useState("");
@@ -70,6 +98,13 @@ export function Discovery({ token }: { token: string }) {
   const [error, setError] = useState("");
   const [chosen, setChosen] = useState<EventItem | null>(null);
   const [confirmation, setConfirmation] = useState<Booking | null>(null);
+  const now = Date.now();
+  const nextStart = events.reduce((nearest, event) => {
+    const start = Date.parse(event.startsAt);
+    return start > now ? Math.min(nearest, start) : nearest;
+  }, Infinity);
+  const chosenStart = chosen ? Date.parse(chosen.startsAt) : Infinity;
+  useBookingDeadline(Math.min(nextStart, chosenStart > now ? chosenStart : Infinity));
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true); setError("");
@@ -125,7 +160,7 @@ function BookingForm({ event, token, close, saved }: { event: EventItem; token: 
 
   async function submit(action: FormEvent<HTMLFormElement>) {
     action.preventDefault();
-    if (!valid || pending) return;
+    if (!valid || pending || unavailable(event)) return;
     setPending(true); setError("");
     try {
       const result = await api<{ booking: Booking }>(`/events/${event.id}/book`, { method: "POST", body: { tickets: quantity }, token });
