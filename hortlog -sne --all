@@ -1,0 +1,247 @@
+[33mcommit 4fe9b73af1125774a3e738cf698cdbc15ff30d05[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    first commit
+
+[33mcommit f8f784b95fb54e3bc7ad8276c22a3e98e5bed6f3[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    docs: include AI conversation histories
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit 43208684facb4842b843d35bf3f5f7eee0d9fdd4[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    docs: reconcile assessment checklist with verified results
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit d92dad8e3bdc367faaccc83326ea78cc0b538a57[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    docs: finalize AI usage reflection
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit e6ba7fd92f50b00133a46eac95ef4d72b9214634[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    docs: record deadline verification and remaining submission requirements
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit 209f1986cc9726ae9fb1670446c4f5332be8d0ab[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    fix: disable booking controls when an event starts
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit fcf7c7024492d94324f01d24dcde5337a74c8058[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    test: reproduce an enabled booking button at the event start
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit 1025f4fbc9d5fe5f4be915db890bea636502da71[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    fix: cover sports and workshop imagery with a reliable discovery fallback
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit 610336a6167437fc624dd987d1a57bd72f6ebbd0[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    test: reproduce missing photos for sports and workshop events
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit b49a74484a9350cc06fb97f352dcf8bfdcb3af51[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    docs: record inventory, photography, and browser verification
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit c16af361f0afebcf6af5e6b4d38bc3dadcf364c6[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    feat: give discovery an editorial photography and ticket design
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit e24205b049d12f72f2b5d7f883ec33c785205541[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    feat: persist optional HTTPS event imagery
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit 53ee531c94393051e5a3c467af9d29fffaad6123[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    test: require validated and clearable event image URLs
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit 01cc75a3e34945adf0e1eba88709ab5991857ec1[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    fix: enforce the seat limit across available and confirmed inventory
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit 23f7940822cd2f914765cb79a8c50f851dbdd3e9[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    test: reproduce total inventory overflow with confirmed bookings
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit 8e64defef466307e40bb99aff0e411690d961b3b[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    docs: trim verification document whitespace
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit dd0c38afea6733dcd24743127e344205fcd6aadd[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    docs: record final verification and remaining submission steps
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit 0975fab35bb09f67c12abba498b8266db83a3848[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    test: verify failed booking writes roll back and admin setup works
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit 31f0921b7989798391789c5469c5ad1a90630ad2[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    docs: complete assessment evidence and local setup instructions
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit 99d0e048d90f2b707ad9e73e6893f9d57edfc6d2[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    test: reproduce browser flows and include replica-set execution in coverage
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit e6de1fe36475810cac700a861209673a6b8dd78d[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    ci: lint, typecheck, test and build Doorline
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit 0c354a264140bfe0022a8bf3fe2a7a430d96cd65[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    test: verify booking deadlines, bad requests, and archive protection
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit 80b0672625da4ec1b87aa374cf0adbd0d04969eb[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    feat: add safe administrator provisioning and auth throttling
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit 419eff2599f15cdff8684fd6035776c9b5418f0a[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    feat: add protected event administration screens
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit 392427595f6f7f8b3f603446bbf696c0920a0e85[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    feat: add event search, admin updates, seats, and archival
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit 260cc77be2ce01a0c4e6c238391fbc087af0e4a8[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    feat: build customer discovery, checkout, and booking history
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit 80e68a3eb1af2044513669a021bb22714b231fef[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    test: require search and event administration without losing booking history
+    
+    
+    Co-authored-by: Codex <AI@users.noreply.github.com>
+
+[33mcommit f57ce90024e2498f6a44f6977cb72cdc3ea9baa2[m
+Author: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+Commit: bhavishpoojary28 <bhavishpoojary28@gmail.com>
+
+    feat: reserve and restore seats in MongoDB transactions
+    
+   
