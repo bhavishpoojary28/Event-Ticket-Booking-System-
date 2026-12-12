@@ -181,6 +181,19 @@ async function verifyRegistration() {
     const restoredToLimit = await request(app).post(`/api/bookings/${reserved.body.booking.id}/cancel`).set("Authorization", authorization);
     assert.equal(restoredToLimit.status, 200);
     assert.equal(restoredToLimit.body.booking.event.availableSeats, 1000000);
+    const unsafeImage = await request(app).put(capacityPath).set("Authorization", adminAuth).send({
+      imageUrl: "javascript:alert(1)",
+    });
+    assert.equal(unsafeImage.status, 400);
+    const imageUrl = "https://assets.example.test/live-stage.webp";
+    const imaged = await request(app).put(capacityPath).set("Authorization", adminAuth).send({ imageUrl });
+    assert.equal(imaged.status, 200);
+    assert.equal(imaged.body.event.imageUrl, imageUrl);
+    const imageListing = await request(app).get("/api/events").set("Authorization", authorization);
+    assert.equal(imageListing.body.events.find(item => item.id === nearLimit.body.event.id).imageUrl, imageUrl);
+    const clearedImage = await request(app).put(capacityPath).set("Authorization", adminAuth).send({ imageUrl: null });
+    assert.equal(clearedImage.status, 200);
+    assert.equal(clearedImage.body.event.imageUrl, null);
   } finally {
     await mongoose.disconnect();
     await replica.stop();
