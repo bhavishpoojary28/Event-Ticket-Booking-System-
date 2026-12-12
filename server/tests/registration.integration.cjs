@@ -159,6 +159,28 @@ async function verifyRegistration() {
     const lateBooking = await request(app).get("/api/bookings/me").set("Authorization", authorization);
     assert.equal(lateBooking.body.bookings.find(item => item.id === one.body.booking.id).status, "confirmed");
     assert.equal((await mongoose.connection.collection("events").findOne({ code: event.code })).availableSeats, 11);
+    const nearLimit = await request(app).post("/api/events").set("Authorization", adminAuth).send({
+      ...event, code: "CAPACITY", availableSeats: 999999,
+    });
+    assert.equal(nearLimit.status, 201);
+    const capacityPath = `/api/events/${nearLimit.body.event.id}`;
+    const reserved = await request(app).post(`${capacityPath}/book`).set("Authorization", authorization).send({ tickets: 2 });
+    assert.equal(reserved.status, 201);
+    assert.equal((await request(app).put(capacityPath).set("Authorization", authorization).send({ priceMinor: 1 })).status, 403);
+    assert.equal((await request(app).delete(capacityPath).set("Authorization", authorization)).status, 403);
+    assert.equal((await request(app).put(capacityPath).set("Authorization", adminAuth).send({ availableSeats: 1 })).status, 400);
+    for (const seats of ["1", 1.5, 0]) {
+      assert.equal((await request(app).post(`${capacityPath}/add-seats`).set("Authorization", adminAuth).send({ seats })).status, 400);
+    }
+    const atLimit = await request(app).post(`${capacityPath}/add-seats`).set("Authorization", adminAuth).send({ seats: 1 });
+    assert.equal(atLimit.status, 200);
+    assert.equal(atLimit.body.event.availableSeats, 999998);
+    const overflow = await request(app).post(`${capacityPath}/add-seats`).set("Authorization", adminAuth).send({ seats: 1 });
+    assert.equal(overflow.status, 409, "Confirmed bookings must count toward event capacity");
+    assert.equal(overflow.body.error.code, "SEAT_LIMIT");
+    const restoredToLimit = await request(app).post(`/api/bookings/${reserved.body.booking.id}/cancel`).set("Authorization", authorization);
+    assert.equal(restoredToLimit.status, 200);
+    assert.equal(restoredToLimit.body.booking.event.availableSeats, 1000000);
   } finally {
     await mongoose.disconnect();
     await replica.stop();
@@ -169,9 +191,3 @@ verifyRegistration().catch(error => {
   console.error(error);
   process.exitCode = 1;
 });
-
-
-
-
-
-
