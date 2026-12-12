@@ -98,10 +98,14 @@ For Vercel, set the project root to `client`, use its Vite preset and set `VITE_
 
 ## My AI Usage
 
-I used Codex to interpret the assessment, write initial tests and application code, debug environment and integration issues, execute checks, create screenshots and draft documentation. I used the built-in OpenAI image generation tool for fictional event imagery, including the Sports, Workshop and general fallback assets. The image credits include the saved filenames and exact prompts. Each AI-assisted commit has a Codex co-author trailer. Development used genuine failing tests before implementation, including registration, login, event access and concurrent booking.
+I used ChatGPT to understand the assessment requirements, plan the development process, prepare prompts for Codex, review implementation progress and identify potential improvements.
 
-AI made it quicker to explore the UI and backend structure, but its suggestions still needed execution and review. The first startup test used a timeout that proved too short. The MongoDB driver also failed to complete its handshake inside Jest's VM, while the same driver connected from native Node. The startup tests were rerun against the original and corrected code, and the integration check now runs in a bounded child process.
+I used Codex to interpret the assessment, write the initial tests and application code, run checks, debug environment and integration issues, capture screenshots and draft documentation. Each AI-assisted commit includes a Codex co-author trailer.
 
-Candidate reflection pending. Review and personalise this section with your own assessment of the implementation, the decisions you would defend or change, and what you personally verified. Include the tools used in your ChatGPT planning session as applicable. The candidate is responsible for the submitted implementation and for checking the accuracy of this reflection.
+I used the built-in OpenAI image generation tool to create fictional event images for Sports and Workshop, along with general fallback images. The image credits list the saved filenames and exact prompts.
 
-Preserve complete Codex and ChatGPT assessment conversations under `prompts/` using original exports or public full-conversation links. Follow the assessment's limited redaction rules. The current session's final messages and the separate ChatGPT planning conversation must be included before the submission bundle is final.
+Tests for registration, login, event access and concurrent booking failed before the corresponding features were implemented. The first startup test had too short a timeout. The startup tests were rerun against both the original and corrected code. The MongoDB driver also failed to complete its handshake inside Jest's VM, even though it connected from native Node. The integration check now runs in a child process with a time limit.
+
+During development, I reviewed the website and identified missing event images for the Sports and Workshop categories. I provided feedback and requested corrections. This helped me understand that AI-generated output still requires human review and verification.
+
+AI helped me explore the UI and backend structure more quickly and accelerated development and troubleshooting. However, its output was not always correct on the first attempt. I learned the importance of validating functionality, checking edge cases and reviewing the results before accepting changes.
