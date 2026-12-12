@@ -13,7 +13,7 @@ npm ci --prefix client
 npm run build --prefix client
 ```
 
-The development UI runs with `npm run dev --prefix client`. Its Vite proxy forwards API traffic to localhost:3001. The API currently exports an Express app for Supertest and does not yet expose a production startup command.
+The development UI runs with `npm run dev --prefix client`. Its Vite proxy forwards API traffic to localhost:3001. To run the API, copy .env.example to .env, provide a replica-set MONGODB_URI, and generate a JWT_SECRET with at least 32 bytes. Keep CLIENT_ORIGIN as a plain HTTP(S) origin such as http://localhost:5173. Run npm run build followed by npm start.
 
 ## Architecture
 
@@ -23,7 +23,7 @@ The planned MongoDB replica set provides the transactions required to change sea
 
 ## Verified results
 
-The three database-independent Jest suites passed 12 tests. The frontend production build and TypeScript checks passed. The MongoDB-backed suite is a separate verification milestone.
+The five database-independent Jest suites passed 17 tests. The frontend production build and TypeScript checks passed. The MongoDB-backed suite is a separate verification milestone.
 
 See [assessment traceability](docs/assessment.md) and [interview notes](docs/interview.md).
 
@@ -34,3 +34,4 @@ Codex inspected the official assessment, generated initial tests and application
 The initial frontend build ran before Vite finished installing and failed on the missing type definitions. The repeated build after installation passed. Database verification required a separate MongoDB server download.
 
 Candidate reflection pending. Review the tests, identify the decisions you agree with or would change, and describe your own review and understanding in your words. Add complete Codex and ChatGPT conversation exports or public share links under prompts/ before submitting.
+

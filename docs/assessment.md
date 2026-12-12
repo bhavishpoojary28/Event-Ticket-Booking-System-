@@ -22,3 +22,5 @@
   Endpoint integration and seat availability are still NOT VERIFIED.
 - PASS — Malformed JSON and unknown paths return a safe structured error. Helmet adds nosniff and Express identification is disabled.
 - PASS — Doorline registration UI compiles and builds. Browser behavior and database integration are still NOT VERIFIED.
+
+- PASS — API startup rejects absent or short JWT secrets and malformed client origins before attempting a database connection. Three isolated child-process checks passed.
