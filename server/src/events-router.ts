@@ -2,6 +2,7 @@ import { Router } from "express";
 import { mongo } from "mongoose";
 import { z } from "zod";
 import { Event } from "./event";
+import { bookEvent } from "./bookings-router";
 import { presentEvent } from "./present-event";
 import { requireAccount, requireAdmin } from "./require-account";
 
@@ -43,5 +44,7 @@ export function createEventsRouter(secret?: string) {
     }
   });
 
+  router.post("/:id/book", bookEvent);
   return router;
 }
+

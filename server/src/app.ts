@@ -4,10 +4,17 @@ import cors from "cors";
 import { authRouter } from "./auth-router";
 import { createLoginRouter } from "./login-router";
 import { createEventsRouter } from "./events-router";
+import { createBookingsRouter } from "./bookings-router";
+import { ApiError } from "./api-error";
 
 const handleError: ErrorRequestHandler = (error, _req, res, next) => {
   if (res.headersSent) {
     next(error);
+    return;
+  }
+
+  if (error instanceof ApiError) {
+    res.status(error.status).json({ error: { code: error.code, message: error.message } });
     return;
   }
 
@@ -33,12 +40,14 @@ export function createApp(options: { clientOrigin?: string; jwtSecret?: string }
   app.use(express.json({ limit: "32kb" }));
   app.use("/api/auth", authRouter, createLoginRouter(options.jwtSecret));
   app.use("/api/events", createEventsRouter(options.jwtSecret));
+  app.use("/api/bookings", createBookingsRouter(options.jwtSecret));
   app.use((_req, res) => {
     res.status(404).json({ error: { code: "NOT_FOUND", message: "Endpoint not found." } });
   });
   app.use(handleError);
   return app;
 }
+
 
 
 
