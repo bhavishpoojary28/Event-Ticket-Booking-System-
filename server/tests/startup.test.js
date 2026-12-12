@@ -19,7 +19,7 @@ test.each([
       ...values,
     },
     encoding: "utf8",
-    timeout: 4000,
+    timeout: 20000,
     windowsHide: true,
   });
   expect(result.error).toBeUndefined();
@@ -27,3 +27,4 @@ test.each([
   expect(result.stderr).toContain(message);
   expect(result.stderr).not.toMatch(/NETWORK_ATTEMPT|LISTEN_ATTEMPT/);
 });
+

@@ -1,5 +1,6 @@
 import express, { type ErrorRequestHandler } from "express";
 import helmet from "helmet";
+import cors from "cors";
 import { authRouter } from "./auth-router";
 
 const handleError: ErrorRequestHandler = (error, _req, res, next) => {
@@ -22,10 +23,11 @@ const handleError: ErrorRequestHandler = (error, _req, res, next) => {
   res.status(500).json({ error: { code: "INTERNAL_ERROR", message: "Something went wrong." } });
 };
 
-export function createApp() {
+export function createApp(options: { clientOrigin?: string } = {}) {
   const app = express();
   app.disable("x-powered-by");
   app.use(helmet());
+  if (options.clientOrigin) app.use(cors({ origin: options.clientOrigin }));
   app.use(express.json({ limit: "32kb" }));
   app.use("/api/auth", authRouter);
   app.use((_req, res) => {
@@ -34,3 +36,4 @@ export function createApp() {
   app.use(handleError);
   return app;
 }
+
